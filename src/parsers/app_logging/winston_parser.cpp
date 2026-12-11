@@ -2,6 +2,7 @@
 #include "parsers/base/safe_parsing.hpp"
 #include "duckdb/common/string_util.hpp"
 #include "yyjson.hpp"
+#include <initializer_list>
 #include <sstream>
 #include <regex>
 
@@ -45,9 +46,16 @@ static bool ParseWinstonJSON(const std::string &line, ValidationEvent &event, in
 		return false;
 	}
 
-	// Must have level or message to be winston
+	// Must have level or message to be winston. Many JSON loggers (pino, bunyan, zap, slog,
+	// structlog) write the message as "msg"; take it when there is no "message".
 	yyjson_val *level_val = yyjson_obj_get(root, "level");
 	yyjson_val *message_val = yyjson_obj_get(root, "message");
+	if (!message_val || !yyjson_is_str(message_val)) {
+		yyjson_val *msg_val = yyjson_obj_get(root, "msg");
+		if (msg_val && yyjson_is_str(msg_val)) {
+			message_val = msg_val;
+		}
+	}
 
 	if (!level_val && !message_val) {
 		yyjson_doc_free(doc);
@@ -71,9 +79,14 @@ static bool ParseWinstonJSON(const std::string &line, ValidationEvent &event, in
 		event.message = yyjson_get_str(message_val);
 	}
 
-	yyjson_val *timestamp_val = yyjson_obj_get(root, "timestamp");
-	if (timestamp_val && yyjson_is_str(timestamp_val)) {
-		event.started_at = yyjson_get_str(timestamp_val);
+	// "timestamp" is winston's key; "time" and "ts" are the usual keys elsewhere. Only a
+	// string is taken: a numeric epoch (pino's "time") is not an ISO time.
+	for (const char *key : {"timestamp", "time", "ts"}) {
+		yyjson_val *timestamp_val = yyjson_obj_get(root, key);
+		if (timestamp_val && yyjson_is_str(timestamp_val)) {
+			event.started_at = yyjson_get_str(timestamp_val);
+			break;
+		}
 	}
 
 	yyjson_val *service_val = yyjson_obj_get(root, "service");
