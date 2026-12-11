@@ -36,6 +36,29 @@ FROM parse_duck_hunt_log('{"level":"info","message":"Test","timestamp":"2025-01-
 ----
 2025-01-15T10:30:45.123Z
 
+# Test 4b: a JSON line with "msg" and "ts" (pino/zap/slog style keys) keeps its message and time
+query IIII
+SELECT tool_name, severity, message, started_at
+FROM parse_duck_hunt_log(E'{"ts": "2026-12-11T10:00:00Z", "level": "INFO", "msg": "started"}\n{"ts": "2026-12-11T10:00:01Z", "level": "ERROR", "msg": "kumquat failed"}', 'winston')
+ORDER BY started_at;
+----
+winston	info	started	2026-12-11T10:00:00Z
+winston	error	kumquat failed	2026-12-11T10:00:01Z
+
+# Test 4c: "message" wins over "msg", and "time" is taken when there is no "timestamp"
+query II
+SELECT message, started_at
+FROM parse_duck_hunt_log('{"level":"info","message":"from message","msg":"from msg","time":"2026-12-11T10:00:02Z"}', 'winston');
+----
+from message	2026-12-11T10:00:02Z
+
+# Test 4d: auto detection on msg-style JSONL fills the message
+query I
+SELECT count(*) FROM parse_duck_hunt_log(E'{"ts": "2026-12-11T10:00:00Z", "level": "INFO", "msg": "started"}\n{"ts": "2026-12-11T10:00:01Z", "level": "ERROR", "msg": "kumquat failed"}', 'auto')
+WHERE message IS NULL OR message = '';
+----
+0
+
 # Test 5: Winston text format ([service] level: message)
 query II
 SELECT severity, message
