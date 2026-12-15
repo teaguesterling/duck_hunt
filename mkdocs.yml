@@ -36,8 +36,21 @@ plugins:
       full_output: llms-full.txt
       sections:
         Docs:
-          - "*.md"
-          - "**/*.md"
+          - "index.md"
+          - "UPDATING.md"
+          - "custom-parsers.md"
+          - "examples.md"
+          - "field_mappings.md"
+          - "format-maturity.md"
+          - "formats.md"
+          - "migration-guide.md"
+          - "schema.md"
+          - "workflow-formats.md"
+          - "recipes/*.md"
+
+# Design proposals that are not part of the site.
+exclude_docs: |
+  proposals/
 
 markdown_extensions:
   - pymdownx.highlight:
