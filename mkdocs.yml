@@ -1,6 +1,6 @@
 site_name: Duck Hunt
 site_description: A DuckDB extension for parsing test results, build outputs, and CI/CD logs
-site_url: https://duck-hunt.readthedocs.io/
+site_url: !ENV [READTHEDOCS_CANONICAL_URL, "https://duck-hunt.readthedocs.io/en/latest/"]
 repo_url: https://github.com/teaguesterling/duck_hunt
 repo_name: teaguesterling/duck_hunt
 
@@ -31,6 +31,13 @@ theme:
 
 plugins:
   - search
+  # llms.txt and a Markdown twin of each page, for agents.
+  - llmstxt:
+      full_output: llms-full.txt
+      sections:
+        Docs:
+          - "*.md"
+          - "**/*.md"
 
 markdown_extensions:
   - pymdownx.highlight:
@@ -57,6 +64,11 @@ nav:
   - Guides:
       - Usage Examples: examples.md
       - Migration Guide: migration-guide.md
+  - Recipes:
+      - Overview: recipes/index.md
+      - Errors from a log: recipes/log-to-error-table.md
+      - Compare two CI runs: recipes/compare-failures-between-runs.md
+      - CI log errors by step: recipes/ci-log-errors-by-step.md
   - Development:
       - Format Maturity: format-maturity.md
       - Updating: UPDATING.md
