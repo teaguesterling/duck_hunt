@@ -24,11 +24,14 @@ SELECT DISTINCT tool_name FROM parse_duck_hunt_log('src/main.c:15:5: error: unde
 compiler
 
 # Test 4: Compiler diagnostic takes priority over make wrapper errors
-query I
-SELECT DISTINCT tool_name FROM parse_duck_hunt_log('src/main.c:15:5: error: undeclared_var
-make: *** [Makefile:23: build/main] Error 1', 'auto');
+# The compiler line is reported once, as the compiler row. The make wrapper line is a
+# different line, so the build-group merge keeps it as its own make row.
+query II
+SELECT tool_name, count(*) FROM parse_duck_hunt_log('src/main.c:15:5: error: undeclared_var
+make: *** [Makefile:23: build/main] Error 1', 'auto') GROUP BY tool_name ORDER BY tool_name;
 ----
-compiler
+compiler	1
+make	1
 
 # Test 5: DuckDB test auto-detection
 query I

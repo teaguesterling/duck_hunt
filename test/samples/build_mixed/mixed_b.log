@@ -1,0 +1,295 @@
+mkdir -p build/release
+cmake  -DEXTENSION_STATIC_BUILD=1  -DDUCKDB_EXTENSION_CONFIGS='/work/duck_tails/main/extension_config.cmake'   -DOSX_BUILD_ARCH=   -DVCPKG_BUILD=1 -DCMAKE_TOOLCHAIN_FILE='/work/vcpkg/scripts/buildsystems/vcpkg.cmake' -DDUCKDB_EXPLICIT_PLATFORM='' -DCUSTOM_LINKER= -DOVERRIDE_GIT_DESCRIBE="" -DUNITTEST_ROOT_DIRECTORY="/work/duck_tails/main/" -DBENCHMARK_ROOT_DIRECTORY="/work/duck_tails/main/" -DENABLE_UNITTEST_CPP_TESTS=FALSE -DBUILD_EXTENSION_TEST_DEPS=default  -DVCPKG_MANIFEST_DIR='/work/duck_tails/main/' -DCMAKE_BUILD_TYPE=Release -S "./duckdb/" -B build/release
+-- Running vcpkg install
+warning: Embedding `vcpkg-configuration` in a manifest file is an EXPERIMENTAL feature.
+Detecting compiler hash for triplet x64-linux...
+Compiler found: /usr/bin/c++
+The following packages are already installed:
+  * http-parser:x64-linux@2.9.4#3
+    libgit2[core,openssl,pcre,ssl]:x64-linux@1.9.2
+    openssl:x64-linux@3.6.0#3
+  * pcre:x64-linux@8.45#7
+  * vcpkg-cmake:x64-linux@2025-08-07 -- /work/duck_tails/main/./extension-ci-tools/vcpkg_ports/vcpkg-cmake
+  * vcpkg-cmake-config:x64-linux@2024-05-23
+  * vcpkg-cmake-get-vars:x64-linux@2025-05-29
+  * zlib:x64-linux@1.3.1
+openssl is compatible with built-in CMake targets:
+
+  find_package(OpenSSL REQUIRED)
+  target_link_libraries(main PRIVATE OpenSSL::SSL)
+  target_link_libraries(main PRIVATE OpenSSL::Crypto)
+
+libgit2 provides CMake targets:
+
+  # this is heuristically generated, and may not be correct
+  find_package(libgit2 CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE libgit2::libgit2package)
+
+libgit2 provides pkg-config modules:
+
+  # The git library, take 2
+  libgit2
+
+All requested installations completed successfully in: 113 us
+-- Running vcpkg install - done
+-- git hash 7f992e5a96, version v1.5.0-dev7408, extension folder 7f992e5a96
+-- Extensions will be deployed to: /work/duck_tails/main/build/release/repository
+-- Load extension 'duck_tails' from '/work/duck_tails/main' @ 6a2d3ee
+-- Load extension 'core_functions' from '/work/duck_tails/main/duckdb/extensions' @ 7f992e5a96
+-- Load extension 'parquet' from '/work/duck_tails/main/duckdb/extensions' @ 7f992e5a96
+-- Load extension 'jemalloc' from '/work/duck_tails/main/duckdb/extensions' @ 7f992e5a96
+CMake Deprecation Warning at /work/duck_tails/main/CMakeLists.txt:1 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+-- Extensions linked into DuckDB: [duck_tails, core_functions, parquet, jemalloc]
+-- Tests loaded for extensions: [duck_tails]
+-- Configuring done (2.3s)
+-- Generating done (0.6s)
+-- Build files have been written to: /work/duck_tails/main/build/release
+cmake --build build/release --config Release
+gmake[1]: Entering directory '/work/duck_tails/main/build/release'
+[  0%] Built target duckdb_platform_binary
+[  1%] Built target dummy_static_extension_loader
+[  2%] Built target duckdb_optimizer
+[  7%] Built target duckdb_zstd
+[  7%] Built target duckdb_optimizer_compressed_materialization
+[  7%] Built target duckdb_optimizer_join_order
+[  8%] Built target duckdb_optimizer_pullup
+[  8%] Built target duckdb_optimizer_matcher
+[  8%] Built target duckdb_optimizer_rules
+[  8%] Built target duckdb_optimizer_pushdown
+[  8%] Built target duckdb_optimizer_statistics_expr
+[  8%] Built target duckdb_optimizer_statistics_op
+[  8%] Built target duckdb_planner_expression
+[  8%] Built target duckdb_planner
+[  8%] Built target duckdb_bind_expression
+[  8%] Built target duckdb_bind_query_node
+[  9%] Built target duckdb_bind_statement
+[  9%] Built target duckdb_bind_tableref
+[ 10%] Built target duckdb_planner_filter
+[ 10%] Built target duckdb_expression_binders
+[ 10%] Built target duckdb_planner_operator
+[ 10%] Built target duckdb_planner_subquery
+[ 10%] Built target duckdb_constraints
+[ 10%] Built target duckdb_parser
+[ 10%] Built target duckdb_expression
+[ 11%] Built target duckdb_parsed_data
+[ 11%] Built target duckdb_statement
+[ 11%] Built target duckdb_query_node
+[ 11%] Built target duckdb_transformer_constraint
+[ 11%] Built target duckdb_parser_tableref
+[ 12%] Built target duckdb_transformer_expression
+[ 12%] Built target duckdb_transformer_helpers
+[ 12%] Built target duckdb_transformer_statement
+[ 12%] Built target duckdb_transformer_tableref
+[ 12%] Built target duckdb_function
+[ 12%] Built target duckdb_func_aggr
+[ 13%] Built target duckdb_func_cast
+[ 13%] Built target duckdb_aggr_distr
+[ 13%] Built target duckdb_union_cast
+[ 13%] Built target duckdb_variant_cast
+[ 13%] Built target duckdb_func_pragma
+[ 13%] Built target duckdb_func_scalar
+[ 13%] Built target duckdb_func_compressed_materialization
+[ 13%] Built target duckdb_func_date
+[ 13%] Built target duckdb_func_generic_main
+[ 13%] Built target duckdb_func_list_nested
+[ 13%] Built target duckdb_function_map
+[ 14%] Built target duckdb_func_ops_main
+[ 14%] Built target duckdb_func_seq
+[ 14%] Built target duckdb_func_string_main
+[ 15%] Built target duckdb_func_string_regexp
+[ 15%] Built target duckdb_func_struct_main
+[ 15%] Built target duckdb_func_variant_main
+[ 15%] Built target duckdb_func_system
+[ 15%] Built target duckdb_func_geometry
+[ 15%] Built target duckdb_func_table
+[ 15%] Built target duckdb_table_func_system
+[ 15%] Built target duckdb_func_table_version
+[ 15%] Built target duckdb_arrow_conversion
+[ 16%] Built target duckdb_func_window
+[ 16%] Built target duckdb_function_variant
+[ 16%] Built target duckdb_catalog
+[ 16%] Built target duckdb_catalog_entries
+[ 16%] Built target duckdb_catalog_entries_dependency
+[ 16%] Built target duckdb_catalog_default_entries
+[ 17%] Built target duckdb_common
+[ 17%] Built target duckdb_adbc
+[ 18%] Built target duckdb_adbc_nanoarrow
+[ 18%] Built target duckdb_common_arrow
+[ 18%] Built target duckdb_common_arrow_appender
+[ 18%] Built target duckdb_common_crypto
+[ 18%] Built target duckdb_common_enums
+[ 18%] Built target duckdb_common_exception
+[ 18%] Built target duckdb_common_multi_file
+[ 18%] Built target duckdb_common_operators
+[ 19%] Built target duckdb_progress_bar
+[ 19%] Built target duckdb_common_tree_renderer
+[ 19%] Built target duckdb_row_operations
+[ 19%] Built target duckdb_common_serializer
+[ 19%] Built target duckdb_sort
+[ 20%] Built target duckdb_common_types
+[ 20%] Built target duckdb_common_types_column
+[ 20%] Built target duckdb_common_types_row
+[ 20%] Built target duckdb_common_variant
+[ 20%] Built target duckdb_value_operations
+[ 22%] Built target duckdb_vector_operations
+[ 22%] Built target duckdb_logging
+[ 22%] Built target duckdb_expression_executor
+[ 22%] Built target duckdb_execution
+[ 23%] Built target duckdb_nested_loop_join
+[ 23%] Built target duckdb_operator_aggregate
+[ 23%] Built target duckdb_csv_buffer_manager
+[ 23%] Built target duckdb_csv_encode
+[ 23%] Built target duckdb_csv_scanner
+[ 24%] Built target duckdb_csv_sniffer
+[ 24%] Built target duckdb_csv_state_machine
+[ 24%] Built target duckdb_operator_csv_table_function
+[ 24%] Built target duckdb_csv_util
+[ 24%] Built target duckdb_operator_filter
+[ 24%] Built target duckdb_operator_helper
+[ 25%] Built target duckdb_operator_join
+[ 25%] Built target duckdb_operator_order
+[ 25%] Built target duckdb_operator_persistent
+[ 25%] Built target duckdb_operator_projection
+[ 25%] Built target duckdb_operator_scan
+[ 25%] Built target duckdb_operator_schema
+[ 26%] Built target duckdb_operator_set
+[ 26%] Built target duckdb_physical_plan
+[ 26%] Built target duckdb_execution_index
+[ 27%] Built target duckdb_execution_index_art
+[ 28%] Built target duckdb_sample
+[ 29%] Built target duckdb_main
+[ 29%] Built target duckdb_main_capi
+[ 29%] Built target duckdb_main_capi_cast
+[ 30%] Built target duckdb_main_extension
+[ 31%] Built target duckdb_common_http
+[ 31%] Built target duckdb_main_relation
+[ 32%] Built target duckdb_main_secret
+[ 32%] Built target duckdb_main_settings
+[ 32%] Built target duckdb_main_buffered_data
+[ 32%] Built target duckdb_main_chunk_scan_state
+[ 32%] Built target duckdb_parallel
+[ 33%] Built target duckdb_storage
+[ 33%] Built target duckdb_storage_buffer
+[ 33%] Built target duckdb_storage_checkpoint
+[ 33%] Built target duckdb_storage_compression
+[ 33%] Built target duckdb_storage_compression_alp
+[ 34%] Built target duckdb_storage_compression_chimp
+[ 34%] Built target duckdb_storage_compression_roaring
+[ 34%] Built target duckdb_storage_compression_dictionary
+[ 34%] Built target duckdb_storage_compression_dict_fsst
+[ 34%] Built target duckdb_storage_metadata
+[ 35%] Built target duckdb_storage_statistics
+[ 35%] Built target duckdb_storage_serialization
+[ 35%] Built target duckdb_storage_table
+[ 35%] Built target duckdb_storage_table_variant
+[ 35%] Built target duckdb_transaction
+[ 35%] Built target duckdb_fastpforlib
+[ 37%] Built target duckdb_verification
+[ 38%] Built target duckdb_fmt
+[ 38%] Built target duckdb_fsst
+[ 39%] Built target duckdb_hyperloglog
+[ 41%] Built target duckdb_pg_query
+[ 41%] Built target duckdb_miniz
+[ 45%] Built target duckdb_mbedtls
+[ 45%] Built target duckdb_skiplistlib
+[ 49%] Built target duckdb_re2
+[ 50%] Built target duckdb_utf8proc
+[ 50%] Built target duckdb_yyjson
+[ 50%] Built target duckdb_core_functions_algebraic
+[ 51%] Built target duckdb_core_functions_distributive
+[ 51%] Built target duckdb_core_functions_holistic
+[ 51%] Built target duckdb_core_functions_nested
+[ 51%] Built target duckdb_core_functions_regression
+[ 52%] Built target duckdb_core_functions_array
+[ 52%] Built target duckdb_core_functions_bit
+[ 52%] Built target duckdb_core_functions_blob
+[ 52%] Built target duckdb_core_functions_date
+[ 52%] Built target duckdb_core_functions_debug
+[ 52%] Built target duckdb_core_functions_enum
+[ 52%] Built target duckdb_core_functions_generic
+[ 52%] Built target duckdb_core_functions_list
+[ 52%] Built target duckdb_core_functions_map
+[ 53%] Built target duckdb_core_functions_math
+[ 53%] Built target duckdb_core_functions_operators
+[ 53%] Built target duckdb_core_functions_random
+[ 54%] Built target duckdb_core_functions_string
+[ 54%] Built target duckdb_core_functions_struct
+[ 54%] Built target duckdb_core_functions_union
+[ 55%] Built target duckdb_parquet_decoders
+[ 55%] Built target duckdb_parquet_readers
+[ 55%] Built target duckdb_parquet_reader_variant
+[ 55%] Built target duckdb_parquet_writers
+[ 55%] Built target duckdb_parquet_writer_variant
+[ 55%] Built target duckdb_generated_extension_loader
+[ 56%] Built target duckdb_linenoise
+[ 67%] Built target jemalloc
+[ 67%] Built target test_sqlite
+[ 67%] Built target duckdb_platform
+[ 68%] Built target test_helpers
+[ 68%] Built target duckdb_static
+[ 68%] Built target loadable_extension_optimizer_demo_loadable_extension
+[ 69%] Built target core_functions_loadable_extension
+[ 69%] Building CXX object extension/duck_tails/CMakeFiles/duck_tails_loadable_extension.dir/src/git_utils.cpp.o
+[ 79%] Built target parquet_loadable_extension
+[ 79%] Built target loadable_extension_demo_loadable_extension
+[ 80%] Building CXX object extension/duck_tails/CMakeFiles/duck_tails_loadable_extension.dir/src/git_parents.cpp.o
+/work/duck_tails/main/src/git_utils.cpp: In function ‘std::string duckdb::SafeWorkdirPath(const std::string&, const std::string&)’:
+/work/duck_tails/main/src/git_utils.cpp:103:44: error: ‘bool duckdb::LocalFileSystem::TryCanonicalizeExistingPath(std::string&)’ is protected within this context
+  103 |         if (!fs.TryCanonicalizeExistingPath(canonical)) {
+      |              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+In file included from /work/duck_tails/main/src/include/git_filesystem.hpp:5,
+                 from /work/duck_tails/main/src/include/git_context_manager.hpp:4,
+                 from /work/duck_tails/main/src/include/git_utils.hpp:11,
+                 from /work/duck_tails/main/src/git_utils.cpp:1:
+/work/duck_tails/main/duckdb/src/include/duckdb/common/local_file_system.hpp:120:14: note: declared protected here
+  120 |         bool TryCanonicalizeExistingPath(string &path_p);
+      |              ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+/work/duck_tails/main/src/git_utils.cpp:109:44: error: ‘bool duckdb::LocalFileSystem::TryCanonicalizeExistingPath(std::string&)’ is protected within this context
+  109 |         if (!fs.TryCanonicalizeExistingPath(canonical_workdir)) {
+      |              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~
+/work/duck_tails/main/duckdb/src/include/duckdb/common/local_file_system.hpp:120:14: note: declared protected here
+  120 |         bool TryCanonicalizeExistingPath(string &path_p);
+      |              ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+/work/duck_tails/main/src/git_utils.cpp:114:47: error: cannot call member function ‘virtual std::string duckdb::FileSystem::PathSeparator(const std::string&)’ without object
+  114 |         string sep = FileSystem::PathSeparator(canonical_workdir);
+      |                      ~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~
+gmake[3]: *** [extension/duck_tails/CMakeFiles/duck_tails_loadable_extension.dir/build.make:149: extension/duck_tails/CMakeFiles/duck_tails_loadable_extension.dir/src/git_utils.cpp.o] Error 1
+gmake[3]: *** Waiting for unfinished jobs....
+[ 80%] Building CXX object extension/duck_tails/CMakeFiles/duck_tails_extension.dir/src/git_utils.cpp.o
+gmake[2]: *** [CMakeFiles/Makefile2:4653: extension/duck_tails/CMakeFiles/duck_tails_loadable_extension.dir/all] Error 2
+gmake[2]: *** Waiting for unfinished jobs....
+[ 80%] Building CXX object extension/duck_tails/CMakeFiles/duck_tails_extension.dir/src/git_tree.cpp.o
+/work/duck_tails/main/src/git_utils.cpp: In function ‘std::string duckdb::SafeWorkdirPath(const std::string&, const std::string&)’:
+/work/duck_tails/main/src/git_utils.cpp:103:44: error: ‘bool duckdb::LocalFileSystem::TryCanonicalizeExistingPath(std::string&)’ is protected within this context
+  103 |         if (!fs.TryCanonicalizeExistingPath(canonical)) {
+      |              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+In file included from /work/duck_tails/main/src/include/git_filesystem.hpp:5,
+                 from /work/duck_tails/main/src/include/git_context_manager.hpp:4,
+                 from /work/duck_tails/main/src/include/git_utils.hpp:11,
+                 from /work/duck_tails/main/src/git_utils.cpp:1:
+/work/duck_tails/main/duckdb/src/include/duckdb/common/local_file_system.hpp:120:14: note: declared protected here
+  120 |         bool TryCanonicalizeExistingPath(string &path_p);
+      |              ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+/work/duck_tails/main/src/git_utils.cpp:109:44: error: ‘bool duckdb::LocalFileSystem::TryCanonicalizeExistingPath(std::string&)’ is protected within this context
+  109 |         if (!fs.TryCanonicalizeExistingPath(canonical_workdir)) {
+      |              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~
+/work/duck_tails/main/duckdb/src/include/duckdb/common/local_file_system.hpp:120:14: note: declared protected here
+  120 |         bool TryCanonicalizeExistingPath(string &path_p);
+      |              ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+/work/duck_tails/main/src/git_utils.cpp:114:47: error: cannot call member function ‘virtual std::string duckdb::FileSystem::PathSeparator(const std::string&)’ without object
+  114 |         string sep = FileSystem::PathSeparator(canonical_workdir);
+      |                      ~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~
+gmake[3]: *** [extension/duck_tails/CMakeFiles/duck_tails_extension.dir/build.make:149: extension/duck_tails/CMakeFiles/duck_tails_extension.dir/src/git_utils.cpp.o] Error 1
+gmake[3]: *** Waiting for unfinished jobs....
+gmake[2]: *** [CMakeFiles/Makefile2:4619: extension/duck_tails/CMakeFiles/duck_tails_extension.dir/all] Error 2
+gmake[1]: *** [Makefile:136: all] Error 2
+gmake[1]: Leaving directory '/work/duck_tails/main/build/release'
+make: *** [extension-ci-tools/makefiles/duckdb_extension.Makefile:163: release] Error 2

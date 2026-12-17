@@ -1,0 +1,30 @@
+mkdir -p build/release
+-- The C compiler identification is GNU 13.2.0
+-- Configuring done
+-- Generating done
+cmake --build build/release --config Release
+gmake[1]: Entering directory '/work/proj/build/release'
+[ 10%] Building CXX object CMakeFiles/app.dir/src/f1.cpp.o
+/work/proj/src/f1.cpp:7:12: error: 'x1' was not declared in this scope
+   7 |   return x1;
+      |          ^~
+[ 20%] Building CXX object CMakeFiles/app.dir/src/f2.cpp.o
+/work/proj/src/f2.cpp:14:12: error: 'x2' was not declared in this scope
+   14 |   return x2;
+      |          ^~
+[ 30%] Building CXX object CMakeFiles/app.dir/src/f3.cpp.o
+/work/proj/src/f3.cpp:21:12: error: 'x3' was not declared in this scope
+   21 |   return x3;
+      |          ^~
+[ 40%] Building CXX object CMakeFiles/app.dir/src/f4.cpp.o
+/work/proj/src/f4.cpp:28:12: error: 'x4' was not declared in this scope
+   28 |   return x4;
+      |          ^~
+[ 50%] Building CXX object CMakeFiles/app.dir/src/f5.cpp.o
+/work/proj/src/f5.cpp:35:12: error: 'x5' was not declared in this scope
+   35 |   return x5;
+      |          ^~
+gmake[2]: *** [CMakeFiles/app.dir/build.make:77: CMakeFiles/app.dir/src/f1.cpp.o] Error 1
+gmake[1]: *** [CMakeFiles/Makefile2:83: CMakeFiles/app.dir/all] Error 2
+gmake[1]: Leaving directory '/work/proj/build/release'
+gmake: *** [Makefile:136: all] Error 2

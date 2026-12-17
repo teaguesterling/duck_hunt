@@ -45,12 +45,14 @@ GROUP BY tool_name;
 ----
 20	8	8	lint
 
-# Test 5: large_build.out auto-detection (detected as compiler for GCC diagnostics)
-query I
-SELECT DISTINCT tool_name
-FROM read_duck_hunt_log('test/samples/large_build.out', 'auto');
+# Test 5: large_build.out auto-detection (compiler for GCC diagnostics, plus the make wrapper line)
+query II
+SELECT tool_name, COUNT(*)
+FROM read_duck_hunt_log('test/samples/large_build.out', 'auto')
+GROUP BY tool_name ORDER BY tool_name;
 ----
-compiler
+compiler	20
+make	1
 
 # Test 6: large_build.out field validation
 query IIII

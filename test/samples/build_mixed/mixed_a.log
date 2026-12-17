@@ -1,0 +1,379 @@
+mkdir -p build/release
+cmake  -DEXTENSION_STATIC_BUILD=1  -DDUCKDB_EXTENSION_CONFIGS='/work/duck_hunt/extension_config.cmake'   -DOSX_BUILD_ARCH=   -DVCPKG_BUILD=1 -DCMAKE_TOOLCHAIN_FILE='/work/vcpkg/scripts/buildsystems/vcpkg.cmake' -DDUCKDB_EXPLICIT_PLATFORM='' -DCUSTOM_LINKER= -DOVERRIDE_GIT_DESCRIBE="" -DUNITTEST_ROOT_DIRECTORY="/work/duck_hunt/" -DBENCHMARK_ROOT_DIRECTORY="/work/duck_hunt/" -DENABLE_UNITTEST_CPP_TESTS=FALSE -DBUILD_EXTENSION_TEST_DEPS=default  -DVCPKG_MANIFEST_DIR='/work/duck_hunt/' -DCMAKE_BUILD_TYPE=Release -S "./duckdb/" -B build/release
+-- Running vcpkg install
+warning: Embedding `vcpkg-configuration` in a manifest file is an EXPERIMENTAL feature.
+All requested packages are currently installed.
+All requested installations completed successfully in: 59.8 us
+-- Running vcpkg install - done
+-- git hash 7fba13fbe1, version v1.4.5-dev17, extension folder 7fba13fbe1
+-- Extensions will be deployed to: /work/duck_hunt/build/release/repository
+-- Load extension 'duck_hunt' from '/work/duck_hunt' @ e4208a5
+-- Load extension 'json' from '/work/duck_hunt/duckdb/extensions' @ 7fba13fbe1
+-- Load extension 'core_functions' from '/work/duck_hunt/duckdb/extensions' @ 7fba13fbe1
+-- Load extension 'parquet' from '/work/duck_hunt/duckdb/extensions' @ 7fba13fbe1
+-- Load extension 'jemalloc' from '/work/duck_hunt/duckdb/extensions' @ 7fba13fbe1
+CMake Deprecation Warning at /work/duck_hunt/CMakeLists.txt:1 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+-- Extensions linked into DuckDB: [duck_hunt, json, core_functions, parquet, jemalloc]
+-- Tests loaded for extensions: [duck_hunt]
+FALSE
+-- Configuring done (1.4s)
+-- Generating done (0.6s)
+-- Build files have been written to: /work/duck_hunt/build/release
+cmake --build build/release --config Release
+gmake[1]: Entering directory '/work/duck_hunt/build/release'
+[  1%] Built target duckdb_optimizer_pullup
+[  1%] Built target duckdb_platform_binary
+[  1%] Built target duckdb_optimizer_compressed_materialization
+[  1%] Built target duckdb_optimizer_matcher
+[  1%] Built target duckdb_optimizer_pushdown
+[  1%] Built target duckdb_optimizer_join_order
+[  2%] Built target duckdb_optimizer
+[  6%] Built target duckdb_zstd
+[  6%] Built target duckdb_optimizer_rules
+[  6%] Built target duckdb_optimizer_statistics_expr
+[  6%] Built target duckdb_optimizer_statistics_op
+[  6%] Built target duckdb_planner_expression
+[  6%] Built target duckdb_planner
+[  6%] Built target duckdb_bind_expression
+[  6%] Built target duckdb_bind_query_node
+[  6%] Built target duckdb_bind_statement
+[  6%] Built target duckdb_planner_filter
+[  6%] Built target duckdb_expression_binders
+[  6%] Built target duckdb_planner_operator
+[  6%] Built target duckdb_bind_tableref
+[  6%] Built target duckdb_constraints
+[  6%] Built target duckdb_planner_subquery
+[  6%] Built target duckdb_parser
+[  6%] Built target duckdb_expression
+[  6%] Built target duckdb_query_node
+[  6%] Built target duckdb_parsed_data
+[  7%] Built target duckdb_statement
+[  7%] Built target duckdb_parser_tableref
+[  8%] Built target duckdb_transformer_expression
+[  8%] Built target duckdb_transformer_constraint
+[  8%] Built target duckdb_transformer_helpers
+[  8%] Built target duckdb_transformer_statement
+[  8%] Built target duckdb_transformer_tableref
+[  8%] Built target duckdb_function
+[  8%] Built target duckdb_func_cast
+[  8%] Built target duckdb_aggr_distr
+[  8%] Built target duckdb_union_cast
+[  8%] Built target duckdb_func_aggr
+[  9%] Built target duckdb_variant_cast
+[  9%] Built target duckdb_func_pragma
+[  9%] Built target duckdb_func_scalar
+[  9%] Built target duckdb_function_map
+[  9%] Built target duckdb_func_date
+[  9%] Built target duckdb_func_compressed_materialization
+[  9%] Built target duckdb_func_generic_main
+[  9%] Built target duckdb_func_list_nested
+[ 10%] Built target duckdb_func_ops_main
+[ 10%] Built target duckdb_func_seq
+[ 10%] Built target duckdb_func_variant_main
+[ 10%] Built target duckdb_func_string_main
+[ 10%] Built target duckdb_func_string_regexp
+[ 10%] Built target duckdb_func_struct_main
+[ 10%] Built target duckdb_func_system
+[ 11%] Built target duckdb_func_table
+[ 11%] Built target duckdb_table_func_system
+[ 11%] Built target duckdb_func_table_version
+[ 11%] Built target duckdb_arrow_conversion
+[ 11%] Built target duckdb_catalog_entries_dependency
+[ 11%] Built target duckdb_func_window
+[ 11%] Built target duckdb_catalog
+[ 12%] Built target duckdb_catalog_entries
+[ 12%] Built target duckdb_catalog_default_entries
+[ 12%] Built target duckdb_adbc
+[ 12%] Built target duckdb_common_crypto
+[ 12%] Built target duckdb_common_arrow_appender
+[ 12%] Built target duckdb_common
+[ 12%] Built target duckdb_common_arrow
+[ 13%] Built target duckdb_adbc_nanoarrow
+[ 13%] Built target duckdb_common_enums
+[ 13%] Built target duckdb_common_exception
+[ 13%] Built target duckdb_common_operators
+[ 13%] Built target duckdb_common_multi_file
+[ 13%] Built target duckdb_common_tree_renderer
+[ 13%] Built target duckdb_progress_bar
+[ 13%] Built target duckdb_row_operations
+[ 13%] Built target duckdb_common_serializer
+[ 13%] Built target duckdb_sorting
+[ 13%] Built target duckdb_sort
+[ 13%] Built target duckdb_value_operations
+[ 13%] Built target duckdb_common_types
+[ 13%] Built target duckdb_common_types_column
+[ 13%] Built target duckdb_common_types_row
+[ 13%] Built target duckdb_expression_executor
+[ 14%] Built target duckdb_logging
+[ 15%] Built target duckdb_execution
+[ 15%] Built target duckdb_nested_loop_join
+[ 16%] Built target duckdb_vector_operations
+[ 16%] Built target duckdb_operator_aggregate
+[ 16%] Built target duckdb_csv_scanner
+[ 16%] Built target duckdb_csv_encode
+[ 16%] Built target duckdb_csv_buffer_manager
+[ 16%] Built target duckdb_csv_sniffer
+[ 16%] Built target duckdb_csv_state_machine
+[ 16%] Built target duckdb_operator_csv_table_function
+[ 16%] Built target duckdb_csv_util
+[ 17%] Built target duckdb_operator_filter
+[ 17%] Built target duckdb_operator_join
+[ 17%] Built target duckdb_operator_order
+[ 17%] Built target duckdb_operator_helper
+[ 17%] Built target duckdb_operator_persistent
+[ 17%] Built target duckdb_operator_projection
+[ 17%] Built target duckdb_operator_scan
+[ 17%] Built target duckdb_operator_schema
+[ 17%] Built target duckdb_operator_set
+[ 17%] Built target duckdb_execution_index
+[ 17%] Built target duckdb_sample
+[ 17%] Built target duckdb_execution_index_art
+[ 17%] Built target duckdb_physical_plan
+[ 17%] Built target duckdb_main_capi
+[ 17%] Built target duckdb_main
+[ 17%] Built target duckdb_main_capi_cast
+[ 17%] Built target duckdb_generated_extension_loader
+[ 18%] Built target duckdb_common_http
+[ 18%] Built target duckdb_main_relation
+[ 18%] Built target duckdb_main_secret
+[ 18%] Built target duckdb_main_buffered_data
+[ 18%] Built target duckdb_main_settings
+[ 19%] Built target duckdb_main_extension
+[ 19%] Built target duckdb_main_chunk_scan_state
+[ 20%] Built target duckdb_parallel
+[ 20%] Built target duckdb_storage_buffer
+[ 20%] Built target duckdb_storage
+[ 20%] Built target duckdb_storage_checkpoint
+[ 20%] Built target duckdb_storage_compression_chimp
+[ 20%] Built target duckdb_storage_compression
+[ 20%] Built target duckdb_storage_compression_alp
+[ 20%] Built target duckdb_storage_compression_roaring
+[ 21%] Built target duckdb_storage_compression_dictionary
+[ 21%] Built target duckdb_storage_metadata
+[ 21%] Built target duckdb_storage_compression_dict_fsst
+[ 21%] Built target duckdb_storage_statistics
+[ 21%] Built target duckdb_storage_serialization
+[ 21%] Built target duckdb_storage_table
+[ 21%] Built target duckdb_transaction
+[ 22%] Built target duckdb_core_functions_algebraic
+[ 22%] Built target duckdb_core_functions_distributive
+[ 23%] Built target duckdb_core_functions_holistic
+[ 23%] Built target duckdb_core_functions_regression
+[ 23%] Built target duckdb_core_functions_nested
+[ 23%] Built target duckdb_core_functions_bit
+[ 23%] Built target duckdb_core_functions_blob
+[ 23%] Built target duckdb_core_functions_array
+[ 24%] Built target duckdb_verification
+[ 24%] Built target duckdb_core_functions_debug
+[ 24%] Built target duckdb_core_functions_date
+[ 24%] Built target duckdb_core_functions_enum
+[ 24%] Built target duckdb_core_functions_generic
+[ 24%] Built target duckdb_core_functions_list
+[ 24%] Built target duckdb_core_functions_operators
+[ 24%] Built target duckdb_core_functions_map
+[ 25%] Built target duckdb_core_functions_random
+[ 25%] Built target duckdb_core_functions_string
+[ 25%] Built target duckdb_core_functions_math
+[ 25%] Built target duckdb_core_functions_struct
+[ 25%] Built target duckdb_core_functions_union
+[ 26%] Built target duckdb_fmt
+[ 26%] Built target duckdb_parquet_readers
+[ 26%] Built target duckdb_parquet_decoders
+[ 26%] Built target duckdb_parquet_reader_variant
+[ 26%] Built target duckdb_parquet_writers
+[ 28%] Built target duckdb_pg_query
+[ 28%] Built target duckdb_miniz
+[ 28%] Built target duckdb_skiplistlib
+[ 28%] Built target duckdb_fastpforlib
+[ 29%] Built target duckdb_hyperloglog
+[ 29%] Built target duckdb_utf8proc
+[ 32%] Built target duckdb_re2
+[ 32%] Built target duckdb_fsst
+[ 32%] Built target duckdb_yyjson
+[ 33%] Built target sqlite3_api_wrapper_sqlite3
+[ 36%] Built target duckdb_mbedtls
+[ 36%] Built target duckdb_linenoise
+[ 36%] Built target sqlite3_udf_api
+[ 36%] Built target duckdb_platform
+[ 36%] Built target duckdb_json_functions
+[ 36%] Built target test_sqlite
+[ 36%] Built target imdb
+[ 44%] Built target jemalloc
+[ 44%] Built target jemalloc_extension
+[ 50%] Built target parquet_extension
+[ 50%] Built target core_functions_extension
+[ 53%] Built target json_extension
+[ 53%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/linting_tools/init.cpp.o
+[ 53%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/infrastructure_tools/init.cpp.o
+[ 53%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/infrastructure/init.cpp.o
+[ 53%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/coverage/init.cpp.o
+[ 53%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/test_frameworks/pytest_parser.cpp.o
+[ 53%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/distributed_systems/init.cpp.o
+[ 54%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/test_frameworks/pytest_json_parser.cpp.o
+[ 54%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/tool_outputs/eslint_json_parser.cpp.o
+[ 54%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/tool_outputs/gotest_json_parser.cpp.o
+[ 54%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/build_systems/make_parser.cpp.o
+[ 54%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/linting_tools/mypy_parser.cpp.o
+[ 54%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/linting_tools/flake8_parser.cpp.o
+[ 54%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/linting_tools/black_parser.cpp.o
+[ 54%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/linting_tools/pylint_parser.cpp.o
+[ 54%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/tool_outputs/rubocop_json_parser.cpp.o
+[ 55%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/tool_outputs/cargo_test_json_parser.cpp.o
+[ 55%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/tool_outputs/swiftlint_json_parser.cpp.o
+[ 55%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/tool_outputs/phpstan_json_parser.cpp.o
+[ 55%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/tool_outputs/shellcheck_json_parser.cpp.o
+[ 55%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/tool_outputs/stylelint_json_parser.cpp.o
+[ 55%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/tool_outputs/clippy_json_parser.cpp.o
+[ 55%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/tool_outputs/markdownlint_json_parser.cpp.o
+[ 55%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/tool_outputs/yamllint_json_parser.cpp.o
+[ 55%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/tool_outputs/bandit_json_parser.cpp.o
+[ 56%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/tool_outputs/spotbugs_json_parser.cpp.o
+[ 56%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/tool_outputs/ktlint_json_parser.cpp.o
+[ 56%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/tool_outputs/kubescore_json_parser.cpp.o
+[ 56%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/tool_outputs/hadolint_json_parser.cpp.o
+[ 56%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/tool_outputs/lintr_json_parser.cpp.o
+[ 56%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/tool_outputs/sqlfluff_json_parser.cpp.o
+[ 56%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/tool_outputs/tflint_json_parser.cpp.o
+[ 56%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/tool_outputs/trivy_json_parser.cpp.o
+[ 57%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/tool_outputs/tfsec_json_parser.cpp.o
+[ 57%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/test_frameworks/junit_text_parser.cpp.o
+[ 57%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/test_frameworks/rspec_text_parser.cpp.o
+[ 57%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/test_frameworks/mocha_chai_text_parser.cpp.o
+[ 57%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/test_frameworks/gtest_text_parser.cpp.o
+[ 57%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/test_frameworks/nunit_xunit_text_parser.cpp.o
+[ 57%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/test_frameworks/duckdb_test_parser.cpp.o
+[ 57%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/test_frameworks/pytest_cov_text_parser.cpp.o
+[ 57%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/tool_outputs/generic_lint_parser.cpp.o
+[ 58%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/tool_outputs/regexp_parser.cpp.o
+[ 58%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/specialized/valgrind_parser.cpp.o
+[ 58%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/specialized/gdb_lldb_parser.cpp.o
+[ 58%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/specialized/coverage_parser.cpp.o
+[ 58%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/specialized/strace_parser.cpp.o
+[ 58%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/build_systems/maven_parser.cpp.o
+[ 58%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/build_systems/gradle_parser.cpp.o
+[ 58%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/build_systems/msbuild_parser.cpp.o
+[ 58%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/build_systems/node_parser.cpp.o
+[ 59%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/build_systems/python_parser.cpp.o
+[ 59%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/build_systems/cargo_parser.cpp.o
+[ 59%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/build_systems/cmake_parser.cpp.o
+[ 59%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/build_systems/bazel_parser.cpp.o
+[ 59%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/linting_tools/autopep8_text_parser.cpp.o
+[ 59%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/ci_systems/github_cli_parser.cpp.o
+[ 59%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/ci_systems/drone_ci_text_parser.cpp.o
+[ 59%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/ci_systems/terraform_text_parser.cpp.o
+[ 60%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/ci_systems/github_actions_text_parser.cpp.o
+[ 60%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/ci_systems/gitlab_ci_text_parser.cpp.o
+[ 60%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/ci_systems/jenkins_text_parser.cpp.o
+[ 60%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/linting_tools/clang_tidy_parser.cpp.o
+[ 60%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/linting_tools/yapf_text_parser.cpp.o
+[ 60%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/linting_tools/isort_parser.cpp.o
+[ 60%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/linting_tools/bandit_text_parser.cpp.o
+[ 60%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/linting_tools/ruff_parser.cpp.o
+[ 60%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/linting_tools/ruff_json_parser.cpp.o
+[ 61%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/linting_tools/eslint_text_parser.cpp.o
+[ 61%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/linting_tools/rubocop_text_parser.cpp.o
+[ 61%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/linting_tools/shellcheck_text_parser.cpp.o
+[ 61%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/linting_tools/hadolint_text_parser.cpp.o
+[ 61%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/build_systems/docker_build_parser.cpp.o
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp: In member function ‘virtual bool duckdb::RuffJsonParser::canParse(const string&) const’:
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:26:9: error: ‘yyjson_doc’ was not declared in this scope
+   26 |         yyjson_doc *doc = yyjson_read(content.c_str(), content.length(), 0);
+      |         ^~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:26:21: error: ‘doc’ was not declared in this scope
+   26 |         yyjson_doc *doc = yyjson_read(content.c_str(), content.length(), 0);
+      |                     ^~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:26:27: error: ‘yyjson_read’ was not declared in this scope
+   26 |         yyjson_doc *doc = yyjson_read(content.c_str(), content.length(), 0);
+      |                           ^~~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:31:9: error: ‘yyjson_val’ was not declared in this scope
+   31 |         yyjson_val *root = yyjson_doc_get_root(doc);
+      |         ^~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:31:21: error: ‘root’ was not declared in this scope
+   31 |         yyjson_val *root = yyjson_doc_get_root(doc);
+      |                     ^~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:31:28: error: ‘yyjson_doc_get_root’ was not declared in this scope
+   31 |         yyjson_val *root = yyjson_doc_get_root(doc);
+      |                            ^~~~~~~~~~~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:34:13: error: ‘yyjson_is_arr’ was not declared in this scope
+   34 |         if (yyjson_is_arr(root)) {
+      |             ^~~~~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:35:35: error: ‘yyjson_arr_size’ was not declared in this scope
+   35 |                 size_t arr_size = yyjson_arr_size(root);
+      |                                   ^~~~~~~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:41:37: error: ‘first’ was not declared in this scope
+   41 |                         yyjson_val *first = yyjson_arr_get_first(root);
+      |                                     ^~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:41:45: error: ‘yyjson_arr_get_first’ was not declared in this scope
+   41 |                         yyjson_val *first = yyjson_arr_get_first(root);
+      |                                             ^~~~~~~~~~~~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:42:29: error: ‘yyjson_is_obj’ was not declared in this scope
+   42 |                         if (yyjson_is_obj(first)) {
+      |                             ^~~~~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:43:45: error: ‘code’ was not declared in this scope
+   43 |                                 yyjson_val *code = yyjson_obj_get(first, "code");
+      |                                             ^~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:43:52: error: ‘yyjson_obj_get’ was not declared in this scope
+   43 |                                 yyjson_val *code = yyjson_obj_get(first, "code");
+      |                                                    ^~~~~~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:44:45: error: ‘filename’ was not declared in this scope; did you mean ‘rename’?
+   44 |                                 yyjson_val *filename = yyjson_obj_get(first, "filename");
+      |                                             ^~~~~~~~
+      |                                             rename
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:45:45: error: ‘location’ was not declared in this scope
+   45 |                                 yyjson_val *location = yyjson_obj_get(first, "location");
+      |                                             ^~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:47:53: error: ‘yyjson_is_str’ was not declared in this scope
+   47 |                                 is_valid = (code && yyjson_is_str(code)) && (filename && yyjson_is_str(filename)) &&
+      |                                                     ^~~~~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:53:9: error: ‘yyjson_doc_free’ was not declared in this scope
+   53 |         yyjson_doc_free(doc);
+      |         ^~~~~~~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp: In member function ‘virtual std::vector<duckdb::ValidationEvent> duckdb::RuffJsonParser::parse(const string&) const’:
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:60:9: error: ‘yyjson_doc’ was not declared in this scope
+   60 |         yyjson_doc *doc = yyjson_read(content.c_str(), content.length(), 0);
+      |         ^~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:60:21: error: ‘doc’ was not declared in this scope
+   60 |         yyjson_doc *doc = yyjson_read(content.c_str(), content.length(), 0);
+      |                     ^~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:60:27: error: ‘yyjson_read’ was not declared in this scope
+   60 |         yyjson_doc *doc = yyjson_read(content.c_str(), content.length(), 0);
+      |                           ^~~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:65:9: error: ‘yyjson_val’ was not declared in this scope
+   65 |         yyjson_val *root = yyjson_doc_get_root(doc);
+      |         ^~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:65:21: error: ‘root’ was not declared in this scope
+   65 |         yyjson_val *root = yyjson_doc_get_root(doc);
+      |                     ^~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:65:28: error: ‘yyjson_doc_get_root’ was not declared in this scope
+   65 |         yyjson_val *root = yyjson_doc_get_root(doc);
+      |                            ^~~~~~~~~~~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:66:14: error: ‘yyjson_is_arr’ was not declared in this scope
+   66 |         if (!yyjson_is_arr(root)) {
+      |              ^~~~~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:67:17: error: ‘yyjson_doc_free’ was not declared in this scope
+   67 |                 yyjson_doc_free(doc);
+      |                 ^~~~~~~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:72:21: error: ‘issue’ was not declared in this scope
+   72 |         yyjson_val *issue;
+      |                     ^~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:75:9: error: ‘yyjson_arr_foreach’ was not declared in this scope
+   75 |         yyjson_arr_foreach(root, idx, max, issue) {
+      |         ^~~~~~~~~~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:191:9: error: ‘yyjson_doc_free’ was not declared in this scope
+  191 |         yyjson_doc_free(doc);
+      |         ^~~~~~~~~~~~~~~
+[ 61%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/infrastructure_tools/ansible_text_parser.cpp.o
+gmake[3]: *** [extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/build.make:1283: extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/linting_tools/ruff_json_parser.cpp.o] Error 1
+gmake[3]: *** Waiting for unfinished jobs....
+gmake[2]: *** [CMakeFiles/Makefile2:9439: extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/all] Error 2
+gmake[1]: *** [Makefile:136: all] Error 2
+gmake[1]: Leaving directory '/work/duck_hunt/build/release'
+make: *** [extension-ci-tools/makefiles/duckdb_extension.Makefile:169: release] Error 2

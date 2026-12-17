@@ -56,6 +56,20 @@ std::vector<ValidationEvent> ParseContentAuto(ClientContext &context, const std:
 std::string DetectFormat(const std::string &content);
 
 /**
+ * Detect the format for parsing with format 'auto'.
+ *
+ * Detection reads only the start of the content. A make build log can hold cmake
+ * progress lines first and compiler errors later, so when the detected format is one of the build formats (gcc_text,
+ * make_error, cmake_build) this returns the internal name kBuildMergeFormat. ParseContent and ParseFile read that name
+ * by running all three build formats and merging the events (see MergeBuildEvents). The merge applies at any
+ * content size. Any other detected format is returned unchanged.
+ */
+std::string DetectFormatForParse(const std::string &content);
+
+/** Internal format name: the three build formats run together, events merged. */
+extern const char *const kBuildMergeFormat;
+
+/**
  * Check if a format name is valid (exists in registry or is a group).
  *
  * @param format_name The format name to check

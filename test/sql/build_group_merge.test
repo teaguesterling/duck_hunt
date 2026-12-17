@@ -1,0 +1,124 @@
+# name: test/sql/build_group_merge.test
+# description: format 'auto' on a mixed build log runs every build-group format and merges them
+# group: [sql]
+
+require duck_hunt
+
+# A make build log that holds cmake progress lines first and the compiler errors
+# later. The first 8 KB (the auto-detection window) holds only cmake text, so
+# auto-detection picks cmake_build. The whole file holds gcc diagnostics too.
+
+# gcc_text alone reads 28 errors in mixed_a.log
+query I
+SELECT count(*) FROM read_duck_hunt_log('test/samples/build_mixed/mixed_a.log', 'gcc_text')
+WHERE severity = 'error';
+----
+28
+
+# auto must report all 28 compiler errors, not the 4 events cmake_build finds
+query I
+SELECT count(*) FROM read_duck_hunt_log('test/samples/build_mixed/mixed_a.log', 'auto')
+WHERE severity = 'error' AND ref_file LIKE '%.cpp';
+----
+28
+
+# 32 error events in total (gcc 28, plus make/cmake error lines), each on a distinct line
+query II
+SELECT count(*), count(DISTINCT log_line_start)
+FROM read_duck_hunt_log('test/samples/build_mixed/mixed_a.log', 'auto')
+WHERE severity = 'error';
+----
+32	32
+
+# no line range is claimed by two events (the merge de-duplicates)
+query I
+SELECT count(*) FROM read_duck_hunt_log('test/samples/build_mixed/mixed_a.log', 'auto') a
+JOIN read_duck_hunt_log('test/samples/build_mixed/mixed_a.log', 'auto') b
+  ON a.log_line_start <= b.log_line_end AND b.log_line_start <= a.log_line_end
+ AND a.log_line_start < b.log_line_start;
+----
+0
+
+# the other three sample logs: error events, distinct error lines
+query III
+SELECT 'b', count(*), count(DISTINCT log_line_start)
+FROM read_duck_hunt_log('test/samples/build_mixed/mixed_b.log', 'auto') WHERE severity = 'error';
+----
+b	12	12
+
+query III
+SELECT 'c', count(*), count(DISTINCT log_line_start)
+FROM read_duck_hunt_log('test/samples/build_mixed/mixed_c.log', 'auto') WHERE severity = 'error';
+----
+c	6	6
+
+query III
+SELECT 'd', count(*), count(DISTINCT log_line_start)
+FROM read_duck_hunt_log('test/samples/build_mixed/mixed_d.log', 'auto') WHERE severity = 'error';
+----
+d	8	8
+
+# no regression for single-format logs: auto gives the same rows as the named format
+query I
+SELECT count(*) FROM (
+  SELECT * FROM read_duck_hunt_log('test/samples/build_mixed/pure_gcc.log', 'auto')
+  EXCEPT ALL
+  SELECT * FROM read_duck_hunt_log('test/samples/build_mixed/pure_gcc.log', 'gcc_text')
+);
+----
+0
+
+query I
+SELECT count(*) FROM (
+  SELECT * FROM read_duck_hunt_log('test/samples/build_mixed/pure_gcc.log', 'gcc_text')
+  EXCEPT ALL
+  SELECT * FROM read_duck_hunt_log('test/samples/build_mixed/pure_gcc.log', 'auto')
+);
+----
+0
+
+query I
+SELECT count(*) FROM (
+  SELECT * FROM read_duck_hunt_log('test/samples/build_mixed/pure_cmake.log', 'auto')
+  EXCEPT ALL
+  SELECT * FROM read_duck_hunt_log('test/samples/build_mixed/pure_cmake.log', 'cmake_build')
+);
+----
+0
+
+query I
+SELECT count(*) FROM (
+  SELECT * FROM read_duck_hunt_log('test/samples/build_mixed/pure_cmake.log', 'cmake_build')
+  EXCEPT ALL
+  SELECT * FROM read_duck_hunt_log('test/samples/build_mixed/pure_cmake.log', 'auto')
+);
+----
+0
+
+# an explicit format name still reads one format only
+query I
+SELECT count(*) FROM read_duck_hunt_log('test/samples/build_mixed/mixed_a.log', 'cmake_build');
+----
+4
+
+# A mixed log under 8 KB is merged too: the merge does not depend on log size.
+# small_mixed.log (1.3 KB): 5 gcc errors plus 3 make error lines. Before the fix auto gave 5.
+query I
+SELECT count(*) FROM read_duck_hunt_log('test/samples/build_mixed/small_mixed.log', 'gcc_text')
+WHERE severity = 'error';
+----
+5
+
+query I
+SELECT count(*) FROM read_duck_hunt_log('test/samples/build_mixed/small_mixed.log', 'auto')
+WHERE severity = 'error';
+----
+8
+
+# each error line is reported once
+query II
+SELECT count(*), count(DISTINCT log_line_start)
+FROM read_duck_hunt_log('test/samples/build_mixed/small_mixed.log', 'auto')
+WHERE severity = 'error';
+----
+8	8
