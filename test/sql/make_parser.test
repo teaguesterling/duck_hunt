@@ -112,20 +112,23 @@ make
 # compiler diagnostics and make error wrappers. The GCC parser (priority 80)
 # should win over the make parser (priority 50) in auto-detection.
 
-# Test: Auto-detection picks GCC over make when both are present
-query I
-SELECT DISTINCT tool_name FROM parse_duck_hunt_log(
+# Test: Auto-detection reports the GCC diagnostic once, and the 3 make wrapper lines as make rows
+# (the build-group merge keeps wrapper lines that the compiler row does not cover)
+query II
+SELECT tool_name, count(*) FROM parse_duck_hunt_log(
 '/home/user/src/pgen_reader.cpp:6:10: fatal error: duckdb/common/types/list_vector.hpp: No such file or directory
     6 | #include "duckdb/common/types/list_vector.hpp"
       |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 compilation terminated.
 gmake[3]: *** [build.make:121: pgen_reader.cpp.o] Error 1
 gmake[2]: *** [Makefile2:9413: all] Error 2
-make: *** [Makefile:169: release] Error 2', 'auto');
+make: *** [Makefile:169: release] Error 2', 'auto') GROUP BY tool_name ORDER BY tool_name;
 ----
-compiler
+compiler	1
+make	3
 
 # Test: GCC parser extracts the actual source file reference from mixed output
+# (the compiler row only; the make wrapper lines are separate make rows under the build-group merge)
 query IIII
 SELECT ref_file, ref_line, ref_column, message FROM parse_duck_hunt_log(
 '/home/user/src/pgen_reader.cpp:6:10: fatal error: duckdb/common/types/list_vector.hpp: No such file or directory
@@ -133,18 +136,18 @@ SELECT ref_file, ref_line, ref_column, message FROM parse_duck_hunt_log(
       |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 compilation terminated.
 gmake[3]: *** [build.make:121: pgen_reader.cpp.o] Error 1
-make: *** [Makefile:169: release] Error 2', 'auto');
+make: *** [Makefile:169: release] Error 2', 'auto') WHERE tool_name = 'compiler';
 ----
 /home/user/src/pgen_reader.cpp	6	10	duckdb/common/types/list_vector.hpp: No such file or directory
 
-# Test: GCC parser ignores the make wrapper lines entirely
+# Test: GCC parser ignores the make wrapper lines entirely (one compiler row; wrappers are make rows)
 query I
 SELECT COUNT(*) FROM parse_duck_hunt_log(
 '/home/user/src/file.cpp:6:10: fatal error: missing.hpp: No such file or directory
 compilation terminated.
 gmake[3]: *** [build.make:121: file.cpp.o] Error 1
 gmake[2]: *** [Makefile2:9413: all] Error 2
-make: *** [Makefile:169: release] Error 2', 'auto');
+make: *** [Makefile:169: release] Error 2', 'auto') WHERE tool_name = 'compiler';
 ----
 1
 
@@ -271,6 +274,7 @@ compiler
 # =============================================================================
 
 # Test: Full realistic build log with CMake progress, GCC error, and make cascade
+# (the compiler row is one row; the cascade lines are make rows under the build-group merge)
 query IIII
 SELECT tool_name, ref_file, ref_line, message FROM parse_duck_hunt_log(
 '[ 85%] Building CXX object extension/plinking_duck/CMakeFiles/plinking_duck_extension.dir/src/pgen_reader.cpp.o
@@ -283,6 +287,6 @@ gmake[3]: *** Waiting for unfinished jobs....
 gmake[2]: *** [CMakeFiles/Makefile2:9413: extension/plinking_duck/CMakeFiles/plinking_duck_extension.dir/all] Error 2
 gmake[1]: *** [Makefile:136: all] Error 2
 gmake[1]: Leaving directory ''/mnt/aux-data/teague/Projects/plinking_duck/trees/feature/P1-003-read-pgen/build/release''
-make: *** [extension-ci-tools/makefiles/duckdb_extension.Makefile:169: release] Error 2', 'auto');
+make: *** [extension-ci-tools/makefiles/duckdb_extension.Makefile:169: release] Error 2', 'auto') WHERE tool_name = 'compiler';
 ----
 compiler	/home/teague/Projects/plinking_duck/trees/feature/P1-003-read-pgen/src/pgen_reader.cpp	6	duckdb/common/types/list_vector.hpp: No such file or directory

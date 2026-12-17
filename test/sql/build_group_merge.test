@@ -100,3 +100,25 @@ query I
 SELECT count(*) FROM read_duck_hunt_log('test/samples/build_mixed/mixed_a.log', 'cmake_build');
 ----
 4
+
+# A mixed log under 8 KB is merged too: the merge does not depend on log size.
+# small_mixed.log (1.3 KB): 5 gcc errors plus 3 make error lines. Before the fix auto gave 5.
+query I
+SELECT count(*) FROM read_duck_hunt_log('test/samples/build_mixed/small_mixed.log', 'gcc_text')
+WHERE severity = 'error';
+----
+5
+
+query I
+SELECT count(*) FROM read_duck_hunt_log('test/samples/build_mixed/small_mixed.log', 'auto')
+WHERE severity = 'error';
+----
+8
+
+# each error line is reported once
+query II
+SELECT count(*), count(DISTINCT log_line_start)
+FROM read_duck_hunt_log('test/samples/build_mixed/small_mixed.log', 'auto')
+WHERE severity = 'error';
+----
+8	8

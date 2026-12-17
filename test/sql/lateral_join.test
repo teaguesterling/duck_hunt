@@ -313,14 +313,14 @@ UNION ALL
 SELECT 'test/samples/mypy.txt' as path, 'mypy' as test_type;
 
 # Basic lateral join with read_duck_hunt_log (auto-detection)
-# gcc_text has higher priority, so make.out returns 4 GCC diagnostics
+# gcc_text has higher priority: make.out returns 4 GCC diagnostics plus 1 make wrapper line (build-group merge)
 query II
 SELECT l.test_type, COUNT(*)
 FROM log_files l, LATERAL read_duck_hunt_log(l.path) e
 GROUP BY l.test_type
 ORDER BY l.test_type;
 ----
-make	4
+make	5
 mypy	4
 
 # Test each file with its correct explicit format
@@ -334,14 +334,14 @@ SELECT COUNT(*) FROM read_duck_hunt_log('test/samples/mypy.txt', 'mypy_text');
 ----
 4
 
-# Lateral join with auto-detection - gcc_text selected for make.out
+# Lateral join with auto-detection - gcc_text selected for make.out, plus its make wrapper error (build-group merge)
 query III
 SELECT l.test_type, e.status, COUNT(*)
 FROM log_files l, LATERAL read_duck_hunt_log(l.path, 'auto') e
 GROUP BY l.test_type, e.status
 ORDER BY l.test_type, e.status;
 ----
-make	ERROR	2
+make	ERROR	3
 make	INFO	1
 make	WARNING	1
 mypy	ERROR	3
@@ -368,14 +368,15 @@ FROM missing_files m, LATERAL read_duck_hunt_log(m.path) e;
 ----
 0
 
-# Test filtering within lateral join (auto-detection)
+# Test filtering within lateral join (auto-detection); make.out adds its Makefile wrapper error (LIMIT 4 keeps the mypy row covered)
 query II
 SELECT l.test_type, e.ref_file
 FROM log_files l, LATERAL read_duck_hunt_log(l.path) e
 WHERE e.status = 'ERROR'
 ORDER BY l.test_type, e.ref_file
-LIMIT 3;
+LIMIT 4;
 ----
+make	Makefile
 make	src/main.c
 make	src/utils.c
 mypy	src/api/routes.py
@@ -400,7 +401,7 @@ SELECT 'null_path' as name, NULL as path
 UNION ALL
 SELECT 'another' as name, 'test/samples/mypy.txt' as path;
 
-# NULL paths should produce no rows for that input (auto-detection)
+# NULL paths should produce no rows for that input (auto-detection); make.out is 4 compiler rows + 1 make wrapper row
 query II
 SELECT l.name, COUNT(*) as events
 FROM null_paths l, LATERAL read_duck_hunt_log(l.path) e
@@ -408,7 +409,7 @@ GROUP BY l.name
 ORDER BY l.name;
 ----
 another	4
-valid	4
+valid	5
 
 # NULL paths with explicit gcc_text format
 query II
@@ -431,7 +432,7 @@ null_path	NO_FILE
 
 # NOTE: Named parameters are not supported in LATERAL context
 
-# Test with CTE and read_duck_hunt_log (auto-detection)
+# Test with CTE and read_duck_hunt_log (auto-detection); make.out has 4 compiler rows + 1 make wrapper row
 query II
 WITH file_list AS (
     SELECT 'make' as tool, 'test/samples/make.out' as log_path
@@ -443,7 +444,7 @@ FROM file_list f, LATERAL read_duck_hunt_log(f.log_path) e
 GROUP BY f.tool
 ORDER BY f.tool;
 ----
-make	4
+make	5
 mypy	4
 
 # Test with CTE and explicit gcc_text format
@@ -460,28 +461,29 @@ ORDER BY f.tool;
 ----
 make	4
 
-# Test aggregation across multiple files
+# Test aggregation across multiple files (compiler and make from make.out, mypy from mypy.txt)
 query I
 SELECT COUNT(DISTINCT e.tool_name) as distinct_tools
 FROM log_files l, LATERAL read_duck_hunt_log(l.path) e;
 ----
-2
+3
 
-# Test window function with read_duck_hunt_log
+# Test window function with read_duck_hunt_log (make.out has 3 errors under the build-group merge; LIMIT 5 keeps two mypy rows)
 query III
 SELECT l.test_type, e.status,
        ROW_NUMBER() OVER (PARTITION BY l.test_type ORDER BY e.ref_line) as rn
 FROM log_files l, LATERAL read_duck_hunt_log(l.path) e
 WHERE e.status = 'ERROR'
 ORDER BY l.test_type, rn
-LIMIT 4;
+LIMIT 5;
 ----
 make	ERROR	1
 make	ERROR	2
+make	ERROR	3
 mypy	ERROR	1
 mypy	ERROR	2
 
-# Test UNION with read_duck_hunt_log lateral joins
+# Test UNION with read_duck_hunt_log lateral joins (make.out: 2 compiler errors + 1 make wrapper error)
 query II
 SELECT 'make_errors' as category, COUNT(*) as cnt
 FROM (SELECT 'test/samples/make.out' as p) t, LATERAL read_duck_hunt_log(t.p) e
@@ -492,7 +494,7 @@ FROM (SELECT 'test/samples/mypy.txt' as p) t, LATERAL read_duck_hunt_log(t.p) e
 WHERE e.status = 'ERROR'
 ORDER BY category;
 ----
-make_errors	2
+make_errors	3
 mypy_errors	3
 
 # Test empty file handling (file exists but no parseable content)
@@ -512,7 +514,7 @@ FROM log_files l, LATERAL read_duck_hunt_log(l.path) e
 WHERE e.status = e.status  -- trivial self-reference
   AND l.test_type = 'make';
 ----
-4
+5
 
 # Clean up edge case tables
 statement ok

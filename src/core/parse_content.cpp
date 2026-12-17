@@ -2,7 +2,6 @@
 #include "parser_registry.hpp"
 #include "file_utils.hpp"
 #include "content_extraction.hpp"
-#include "../parsers/base/safe_parsing.hpp"
 #include "../parsers/tool_outputs/regexp_parser.hpp"
 #include "../parsers/config_based/config_parser.hpp"
 #include <algorithm>
@@ -209,11 +208,6 @@ std::vector<ValidationEvent> ParseContent(ClientContext &context, const std::str
 	}
 
 	if (format_name == kBuildMergeFormat) {
-		// Content inside the detection window was fully seen by detection: one format.
-		if (content.size() <= SafeParsing::MAX_DETECTION_SNIFF_SIZE) {
-			auto detected = DetectFormat(content);
-			return detected.empty() ? events : ParseContent(context, content, detected);
-		}
 		std::vector<std::vector<ValidationEvent>> per_format;
 		for (auto *fmt : BUILD_MERGE_FORMATS) {
 			per_format.push_back(ParseContent(context, content, fmt));
