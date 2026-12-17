@@ -30,18 +30,20 @@ static bool IsBuildMergeMember(const std::string &format_name) {
 // against each other. Events without a line range are kept. Result is in log order.
 static std::vector<ValidationEvent> MergeBuildEvents(std::vector<std::vector<ValidationEvent>> &per_format) {
 	std::vector<ValidationEvent> kept;
+	// covered[n] is true when a kept event from a higher-priority format spans line n.
+	// A bitmap keeps the merge linear in the number of lines, not events x events.
+	std::vector<bool> covered;
+	auto range_end = [](const ValidationEvent &e) {
+		return e.log_line_end >= e.log_line_start ? e.log_line_end : e.log_line_start;
+	};
 	for (auto &events : per_format) {
 		std::vector<ValidationEvent> added;
 		for (auto &event : events) {
 			bool overlaps = false;
 			if (event.log_line_start >= 0) {
-				int32_t end = event.log_line_end >= event.log_line_start ? event.log_line_end : event.log_line_start;
-				for (auto &k : kept) {
-					if (k.log_line_start < 0) {
-						continue;
-					}
-					int32_t k_end = k.log_line_end >= k.log_line_start ? k.log_line_end : k.log_line_start;
-					if (event.log_line_start <= k_end && k.log_line_start <= end) {
+				auto last = static_cast<size_t>(range_end(event));
+				for (auto n = static_cast<size_t>(event.log_line_start); n <= last && n < covered.size(); n++) {
+					if (covered[n]) {
 						overlaps = true;
 						break;
 					}
@@ -52,6 +54,15 @@ static std::vector<ValidationEvent> MergeBuildEvents(std::vector<std::vector<Val
 			}
 		}
 		for (auto &event : added) {
+			if (event.log_line_start >= 0) {
+				auto last = static_cast<size_t>(range_end(event));
+				if (last >= covered.size()) {
+					covered.resize(last + 1, false);
+				}
+				for (auto n = static_cast<size_t>(event.log_line_start); n <= last; n++) {
+					covered[n] = true;
+				}
+			}
 			kept.push_back(std::move(event));
 		}
 	}
