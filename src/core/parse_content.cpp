@@ -2,12 +2,64 @@
 #include "parser_registry.hpp"
 #include "file_utils.hpp"
 #include "content_extraction.hpp"
+#include "../parsers/base/safe_parsing.hpp"
 #include "../parsers/tool_outputs/regexp_parser.hpp"
 #include "../parsers/config_based/config_parser.hpp"
 #include <algorithm>
 #include <sstream>
 
 namespace duckdb {
+
+const char *const kBuildMergeFormat = "build_merge";
+
+// Build formats, highest priority first. An event from a later format is dropped when
+// its line range overlaps an event kept from an earlier one: gcc_text reports the
+// compiler's own diagnostic, make_error and cmake_build report the wrapper's line.
+static const char *const BUILD_MERGE_FORMATS[] = {"gcc_text", "make_error", "cmake_build"};
+
+static bool IsBuildMergeMember(const std::string &format_name) {
+	for (auto *fmt : BUILD_MERGE_FORMATS) {
+		if (format_name == fmt) {
+			return true;
+		}
+	}
+	return false;
+}
+
+// Merge per-format events in priority order. Events of one format are never dropped
+// against each other. Events without a line range are kept. Result is in log order.
+static std::vector<ValidationEvent> MergeBuildEvents(std::vector<std::vector<ValidationEvent>> &per_format) {
+	std::vector<ValidationEvent> kept;
+	for (auto &events : per_format) {
+		std::vector<ValidationEvent> added;
+		for (auto &event : events) {
+			bool overlaps = false;
+			if (event.log_line_start >= 0) {
+				int32_t end = event.log_line_end >= event.log_line_start ? event.log_line_end : event.log_line_start;
+				for (auto &k : kept) {
+					if (k.log_line_start < 0) {
+						continue;
+					}
+					int32_t k_end = k.log_line_end >= k.log_line_start ? k.log_line_end : k.log_line_start;
+					if (event.log_line_start <= k_end && k.log_line_start <= end) {
+						overlaps = true;
+						break;
+					}
+				}
+			}
+			if (!overlaps) {
+				added.push_back(std::move(event));
+			}
+		}
+		for (auto &event : added) {
+			kept.push_back(std::move(event));
+		}
+	}
+	std::stable_sort(kept.begin(), kept.end(), [](const ValidationEvent &a, const ValidationEvent &b) {
+		return a.log_line_start < b.log_line_start;
+	});
+	return kept;
+}
 
 // Split a comma-separated format string into individual format names.
 // Trims whitespace from each entry. Returns empty vector if no commas found.
@@ -145,6 +197,19 @@ std::vector<ValidationEvent> ParseContent(ClientContext &context, const std::str
 		return events; // Invalid format, return empty
 	}
 
+	if (format_name == kBuildMergeFormat) {
+		// Content inside the detection window was fully seen by detection: one format.
+		if (content.size() <= SafeParsing::MAX_DETECTION_SNIFF_SIZE) {
+			auto detected = DetectFormat(content);
+			return detected.empty() ? events : ParseContent(context, content, detected);
+		}
+		std::vector<std::vector<ValidationEvent>> per_format;
+		for (auto *fmt : BUILD_MERGE_FORMATS) {
+			per_format.push_back(ParseContent(context, content, fmt));
+		}
+		return MergeBuildEvents(per_format);
+	}
+
 	// Check for comma-separated format list (e.g., "gcc_text,make_error,cake_error")
 	// Try each format in order, return events from first one that produces results.
 	auto format_list = SplitFormatList(format_name);
@@ -241,6 +306,11 @@ std::string DetectFormat(const std::string &content) {
 	return ""; // No format detected
 }
 
+std::string DetectFormatForParse(const std::string &content) {
+	std::string format = DetectFormat(content);
+	return IsBuildMergeMember(format) ? std::string(kBuildMergeFormat) : format;
+}
+
 bool IsValidFormat(const std::string &format_name) {
 	if (format_name.empty() || format_name == "unknown") {
 		return false;
@@ -316,6 +386,14 @@ std::vector<ValidationEvent> ParseFile(ClientContext &context, const std::string
 
 	if (format_name.empty() || format_name == "unknown" || format_name == "auto") {
 		return events;
+	}
+
+	if (format_name == kBuildMergeFormat) {
+		std::string content = ReadContentFromSource(context, file_path);
+		if (content.empty()) {
+			return events;
+		}
+		return ParseContent(context, content, format_name);
 	}
 
 	// Check for comma-separated format list.

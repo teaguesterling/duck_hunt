@@ -308,7 +308,7 @@ unique_ptr<GlobalTableFunctionState> ReadDuckHuntLogInitGlobal(ClientContext &co
 			try {
 				std::string peek_content = PeekContentFromSource(context, source_path, SNIFF_BUFFER_SIZE);
 				is_file = true;
-				format_name = DetectFormat(peek_content);
+				format_name = DetectFormatForParse(peek_content);
 				if (format_name.empty()) {
 					// No format detected - don't read full file, skip to return empty result
 					format_detected = false;
@@ -319,7 +319,7 @@ unique_ptr<GlobalTableFunctionState> ReadDuckHuntLogInitGlobal(ClientContext &co
 				// Peek/open failed (not a readable file). IOException natively; other
 				// FS backends (wasm) report it as a different type. Treat the source
 				// as direct content. (Peek only reads bytes; it never parses.)
-				format_name = DetectFormat(bind_data.source);
+				format_name = DetectFormatForParse(bind_data.source);
 				if (!format_name.empty()) {
 					format = TestResultFormat::UNKNOWN;
 				} else {
@@ -656,7 +656,7 @@ unique_ptr<GlobalTableFunctionState> ParseDuckHuntLogInitGlobal(ClientContext &c
 	TestResultFormat format = bind_data.format;
 	std::string format_name = bind_data.format_name;
 	if (format == TestResultFormat::AUTO) {
-		format_name = DetectFormat(content);
+		format_name = DetectFormatForParse(content);
 		if (!format_name.empty()) {
 			format = TestResultFormat::UNKNOWN;
 		}
@@ -790,7 +790,7 @@ OperatorResultType ParseDuckHuntLogInOutFunction(ExecutionContext &context, Tabl
 		}
 
 		if (format == TestResultFormat::AUTO) {
-			format_name = DetectFormat(content);
+			format_name = DetectFormatForParse(content);
 			if (!format_name.empty()) {
 				format = TestResultFormat::UNKNOWN;
 			}
@@ -969,7 +969,7 @@ OperatorResultType ReadDuckHuntLogInOutFunction(ExecutionContext &context, Table
 				std::string format_name = effective_format_name;
 
 				if (format == TestResultFormat::AUTO) {
-					format_name = DetectFormat(content);
+					format_name = DetectFormatForParse(content);
 					if (!format_name.empty()) {
 						format = TestResultFormat::UNKNOWN;
 					}
@@ -1019,7 +1019,7 @@ OperatorResultType ReadDuckHuntLogInOutFunction(ExecutionContext &context, Table
 					lstate.initialized = false;
 					return OperatorResultType::NEED_MORE_INPUT;
 				}
-				format_name = DetectFormat(peek_content);
+				format_name = DetectFormatForParse(peek_content);
 			}
 
 			// Check if the parser supports streaming
@@ -1071,7 +1071,7 @@ OperatorResultType ReadDuckHuntLogInOutFunction(ExecutionContext &context, Table
 
 				if (!content.empty()) {
 					if (format == TestResultFormat::AUTO && format_name.empty()) {
-						format_name = DetectFormat(content);
+						format_name = DetectFormatForParse(content);
 					}
 
 					std::vector<ValidationEvent> file_events;

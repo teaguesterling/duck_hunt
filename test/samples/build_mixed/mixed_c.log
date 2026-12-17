@@ -1,0 +1,275 @@
+mkdir -p build/release
+cmake  -DEXTENSION_STATIC_BUILD=1  -DDUCKDB_EXTENSION_CONFIGS='/work/duck_hunt/extension_config.cmake'   -DOSX_BUILD_ARCH=   -DVCPKG_BUILD=1 -DCMAKE_TOOLCHAIN_FILE='/work/vcpkg/scripts/buildsystems/vcpkg.cmake' -DDUCKDB_EXPLICIT_PLATFORM='' -DCUSTOM_LINKER= -DOVERRIDE_GIT_DESCRIBE="" -DUNITTEST_ROOT_DIRECTORY="/work/duck_hunt/" -DBENCHMARK_ROOT_DIRECTORY="/work/duck_hunt/" -DENABLE_UNITTEST_CPP_TESTS=FALSE -DBUILD_EXTENSION_TEST_DEPS=default  -DVCPKG_MANIFEST_DIR='/work/duck_hunt/' -DCMAKE_BUILD_TYPE=Release -S "./duckdb/" -B build/release
+-- Running vcpkg install
+warning: Embedding `vcpkg-configuration` in a manifest file is an EXPERIMENTAL feature.
+All requested packages are currently installed.
+All requested installations completed successfully in: 36.9 us
+-- Running vcpkg install - done
+-- git hash 7fba13fbe1, version v1.4.5-dev17, extension folder 7fba13fbe1
+-- Extensions will be deployed to: /work/duck_hunt/build/release/repository
+-- Load extension 'duck_hunt' from '/work/duck_hunt' @ 65857af
+-- Load extension 'json' from '/work/duck_hunt/duckdb/extensions' @ 7fba13fbe1
+-- Load extension 'core_functions' from '/work/duck_hunt/duckdb/extensions' @ 7fba13fbe1
+-- Load extension 'parquet' from '/work/duck_hunt/duckdb/extensions' @ 7fba13fbe1
+-- Load extension 'jemalloc' from '/work/duck_hunt/duckdb/extensions' @ 7fba13fbe1
+CMake Deprecation Warning at /work/duck_hunt/CMakeLists.txt:1 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+-- Extensions linked into DuckDB: [duck_hunt, json, core_functions, parquet, jemalloc]
+-- Tests loaded for extensions: [duck_hunt]
+FALSE
+-- Configuring done (1.6s)
+-- Generating done (0.6s)
+-- Build files have been written to: /work/duck_hunt/build/release
+cmake --build build/release --config Release
+gmake[1]: Entering directory '/work/duck_hunt/build/release'
+[  0%] Built target duckdb_platform_binary
+[  0%] Built target duckdb_optimizer_compressed_materialization
+[  0%] Built target duckdb_optimizer
+[  3%] Built target duckdb_zstd
+[  3%] Built target duckdb_optimizer_matcher
+[  3%] Built target duckdb_optimizer_join_order
+[  4%] Built target duckdb_optimizer_pullup
+[  4%] Built target duckdb_optimizer_pushdown
+[  4%] Built target duckdb_optimizer_rules
+[  4%] Built target duckdb_optimizer_statistics_expr
+[  4%] Built target duckdb_optimizer_statistics_op
+[  4%] Built target duckdb_planner
+[  5%] Built target duckdb_planner_expression
+[  5%] Built target duckdb_bind_expression
+[  5%] Built target duckdb_bind_query_node
+[  5%] Built target duckdb_bind_statement
+[  5%] Built target duckdb_bind_tableref
+[  5%] Built target duckdb_expression_binders
+[  5%] Built target duckdb_planner_filter
+[  5%] Built target duckdb_planner_operator
+[  5%] Built target duckdb_planner_subquery
+[  5%] Built target duckdb_constraints
+[  5%] Built target duckdb_parser
+[  6%] Built target duckdb_expression
+[  6%] Built target duckdb_parsed_data
+[  6%] Built target duckdb_query_node
+[  6%] Built target duckdb_statement
+[  6%] Built target duckdb_parser_tableref
+[  6%] Built target duckdb_transformer_helpers
+[  6%] Built target duckdb_transformer_constraint
+[  6%] Built target duckdb_transformer_expression
+[  6%] Built target duckdb_transformer_statement
+[  7%] Built target duckdb_func_aggr
+[  7%] Built target duckdb_function
+[  7%] Built target duckdb_transformer_tableref
+[  7%] Built target duckdb_aggr_distr
+[  7%] Built target duckdb_union_cast
+[  7%] Built target duckdb_variant_cast
+[  7%] Built target duckdb_func_cast
+[  7%] Built target duckdb_func_scalar
+[  7%] Built target duckdb_func_pragma
+[  7%] Built target duckdb_func_date
+[  7%] Built target duckdb_func_compressed_materialization
+[  7%] Built target duckdb_func_list_nested
+[  7%] Built target duckdb_func_generic_main
+[  7%] Built target duckdb_function_map
+[  7%] Built target duckdb_func_ops_main
+[  8%] Built target duckdb_func_string_main
+[  8%] Built target duckdb_func_string_regexp
+[  8%] Built target duckdb_func_seq
+[  8%] Built target duckdb_func_struct_main
+[  8%] Built target duckdb_func_system
+[  8%] Built target duckdb_func_variant_main
+[  8%] Built target duckdb_func_table
+[  8%] Built target duckdb_table_func_system
+[  9%] Built target duckdb_func_table_version
+[  9%] Built target duckdb_arrow_conversion
+[ 10%] Built target duckdb_func_window
+[ 10%] Built target duckdb_catalog
+[ 10%] Built target duckdb_catalog_entries_dependency
+[ 10%] Built target duckdb_catalog_entries
+[ 10%] Built target duckdb_catalog_default_entries
+[ 10%] Built target duckdb_adbc
+[ 10%] Built target duckdb_adbc_nanoarrow
+[ 11%] Built target duckdb_common
+[ 11%] Built target duckdb_common_arrow
+[ 11%] Built target duckdb_common_arrow_appender
+[ 11%] Built target duckdb_common_crypto
+[ 11%] Built target duckdb_common_exception
+[ 11%] Built target duckdb_common_enums
+[ 11%] Built target duckdb_common_operators
+[ 11%] Built target duckdb_common_multi_file
+[ 11%] Built target duckdb_progress_bar
+[ 11%] Built target duckdb_common_tree_renderer
+[ 11%] Built target duckdb_row_operations
+[ 12%] Built target duckdb_common_serializer
+[ 12%] Built target duckdb_sort
+[ 12%] Built target duckdb_sorting
+[ 12%] Built target duckdb_common_types
+[ 12%] Built target duckdb_common_types_column
+[ 12%] Built target duckdb_common_types_row
+[ 12%] Built target duckdb_value_operations
+[ 12%] Built target duckdb_logging
+[ 12%] Built target duckdb_expression_executor
+[ 12%] Built target duckdb_execution
+[ 13%] Built target duckdb_vector_operations
+[ 13%] Built target duckdb_nested_loop_join
+[ 14%] Built target duckdb_operator_aggregate
+[ 14%] Built target duckdb_csv_encode
+[ 14%] Built target duckdb_csv_buffer_manager
+[ 14%] Built target duckdb_csv_scanner
+[ 14%] Built target duckdb_csv_state_machine
+[ 14%] Built target duckdb_operator_csv_table_function
+[ 14%] Built target duckdb_csv_sniffer
+[ 14%] Built target duckdb_csv_util
+[ 14%] Built target duckdb_operator_filter
+[ 14%] Built target duckdb_operator_helper
+[ 14%] Built target duckdb_operator_join
+[ 14%] Built target duckdb_operator_projection
+[ 14%] Built target duckdb_operator_order
+[ 14%] Built target duckdb_operator_scan
+[ 15%] Built target duckdb_operator_persistent
+[ 15%] Built target duckdb_operator_schema
+[ 15%] Built target duckdb_operator_set
+[ 15%] Built target duckdb_execution_index
+[ 15%] Built target duckdb_physical_plan
+[ 15%] Built target duckdb_sample
+[ 15%] Built target duckdb_execution_index_art
+[ 16%] Built target duckdb_main_capi
+[ 16%] Built target duckdb_main
+[ 16%] Built target duckdb_main_capi_cast
+[ 16%] Built target duckdb_generated_extension_loader
+[ 16%] Built target duckdb_common_http
+[ 16%] Built target duckdb_main_extension
+[ 16%] Built target duckdb_main_relation
+[ 17%] Built target duckdb_main_secret
+[ 17%] Built target duckdb_main_settings
+[ 17%] Built target duckdb_main_buffered_data
+[ 17%] Built target duckdb_main_chunk_scan_state
+[ 17%] Built target duckdb_parallel
+[ 17%] Built target duckdb_storage
+[ 17%] Built target duckdb_storage_buffer
+[ 17%] Built target duckdb_storage_checkpoint
+[ 18%] Built target duckdb_storage_compression
+[ 18%] Built target duckdb_storage_compression_chimp
+[ 18%] Built target duckdb_storage_compression_alp
+[ 18%] Built target duckdb_storage_compression_roaring
+[ 18%] Built target duckdb_storage_compression_dictionary
+[ 18%] Built target duckdb_storage_compression_dict_fsst
+[ 18%] Built target duckdb_storage_metadata
+[ 18%] Built target duckdb_storage_serialization
+[ 18%] Built target duckdb_storage_statistics
+[ 19%] Built target duckdb_storage_table
+[ 19%] Built target duckdb_transaction
+[ 19%] Built target duckdb_core_functions_algebraic
+[ 19%] Built target duckdb_core_functions_distributive
+[ 19%] Built target duckdb_core_functions_holistic
+[ 20%] Built target duckdb_verification
+[ 20%] Built target duckdb_core_functions_regression
+[ 20%] Built target duckdb_core_functions_nested
+[ 20%] Built target duckdb_core_functions_bit
+[ 20%] Built target duckdb_core_functions_array
+[ 21%] Built target duckdb_core_functions_blob
+[ 21%] Built target duckdb_core_functions_date
+[ 21%] Built target duckdb_core_functions_debug
+[ 21%] Built target duckdb_core_functions_enum
+[ 21%] Built target duckdb_core_functions_generic
+[ 21%] Built target duckdb_core_functions_list
+[ 22%] Built target duckdb_core_functions_operators
+[ 22%] Built target duckdb_core_functions_map
+[ 22%] Built target duckdb_core_functions_math
+[ 22%] Built target duckdb_core_functions_random
+[ 22%] Built target duckdb_core_functions_string
+[ 22%] Built target duckdb_core_functions_struct
+[ 22%] Built target duckdb_core_functions_union
+[ 22%] Built target duckdb_parquet_decoders
+[ 22%] Built target duckdb_parquet_readers
+[ 22%] Built target duckdb_parquet_reader_variant
+[ 23%] Built target duckdb_parquet_writers
+[ 23%] Built target duckdb_fmt
+[ 24%] Built target duckdb_pg_query
+[ 25%] Built target duckdb_miniz
+[ 28%] Built target duckdb_re2
+[ 29%] Built target duckdb_utf8proc
+[ 29%] Built target duckdb_hyperloglog
+[ 30%] Built target duckdb_skiplistlib
+[ 30%] Built target duckdb_fastpforlib
+[ 30%] Built target duckdb_fsst
+[ 32%] Built target duckdb_mbedtls
+[ 33%] Built target duckdb_yyjson
+[ 34%] Built target sqlite3_api_wrapper_sqlite3
+[ 41%] Built target jemalloc
+[ 42%] Built target duckdb_linenoise
+[ 42%] Built target sqlite3_udf_api
+[ 42%] Built target duckdb_json_functions
+[ 42%] Built target test_sqlite
+[ 42%] Built target duckdb_platform
+[ 43%] Built target imdb
+[ 43%] Built target jemalloc_extension
+[ 50%] Built target parquet_extension
+[ 50%] Built target core_functions_extension
+[ 54%] Built target json_extension
+[ 54%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/test_frameworks/playwright_json_parser.cpp.o
+[ 54%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/test_frameworks/unity_test_xml_parser.cpp.o
+[ 54%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/test_frameworks/gotest_text_parser.cpp.o
+[ 55%] Building CXX object extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/tool_outputs/generic_error_parser.cpp.o
+/work/duck_hunt/src/parsers/test_frameworks/unity_test_xml_parser.cpp: In member function ‘virtual std::vector<duckdb::ValidationEvent> duckdb::UnityTestXmlParser::parseWithContext(duckdb::ClientContext&, const string&) const’:
+/work/duck_hunt/src/parsers/test_frameworks/unity_test_xml_parser.cpp:73:27: error: no matching function for call to ‘duckdb::FileHandle::Write(char*, std::__cxx11::basic_string<char>::size_type, int)’
+   73 |         file_handle->Write(const_cast<char *>(xml_content.data()), xml_content.size(), 0);
+      |         ~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /work/duck_hunt/duckdb/src/include/duckdb/common/cgroups.hpp:13,
+                 from /work/duck_hunt/duckdb/src/include/duckdb/main/config.hpp:15,
+                 from /work/duck_hunt/duckdb/src/include/duckdb/main/client_context_state.hpp:14,
+                 from /work/duck_hunt/duckdb/src/include/duckdb/main/client_context.hpp:22,
+                 from /work/duck_hunt/src/parsers/base/parser_interface.hpp:7,
+                 from /work/duck_hunt/src/parsers/base/xml_parser_base.hpp:3,
+                 from /work/duck_hunt/src/parsers/test_frameworks/unity_test_xml_parser.hpp:3,
+                 from /work/duck_hunt/src/parsers/test_frameworks/unity_test_xml_parser.cpp:1:
+/work/duck_hunt/duckdb/src/include/duckdb/common/file_system.hpp:68:28: note: candidate: ‘int64_t duckdb::FileHandle::Write(void*, duckdb::idx_t)’
+   68 |         DUCKDB_API int64_t Write(void *buffer, idx_t nr_bytes);
+      |                            ^~~~~
+/work/duck_hunt/duckdb/src/include/duckdb/common/file_system.hpp:68:28: note:   candidate expects 2 arguments, 3 provided
+/work/duck_hunt/duckdb/src/include/duckdb/common/file_system.hpp:69:28: note: candidate: ‘int64_t duckdb::FileHandle::Write(duckdb::QueryContext, void*, duckdb::idx_t)’
+   69 |         DUCKDB_API int64_t Write(QueryContext context, void *buffer, idx_t nr_bytes);
+      |                            ^~~~~
+/work/duck_hunt/duckdb/src/include/duckdb/common/file_system.hpp:69:47: note:   no known conversion for argument 1 from ‘char*’ to ‘duckdb::QueryContext’
+   69 |         DUCKDB_API int64_t Write(QueryContext context, void *buffer, idx_t nr_bytes);
+      |                                  ~~~~~~~~~~~~~^~~~~~~
+/work/duck_hunt/duckdb/src/include/duckdb/common/file_system.hpp:74:25: note: candidate: ‘void duckdb::FileHandle::Write(duckdb::QueryContext, void*, duckdb::idx_t, duckdb::idx_t)’
+   74 |         DUCKDB_API void Write(QueryContext context, void *buffer, idx_t nr_bytes, idx_t location);
+      |                         ^~~~~
+/work/duck_hunt/duckdb/src/include/duckdb/common/file_system.hpp:74:25: note:   candidate expects 4 arguments, 3 provided
+/work/duck_hunt/src/parsers/test_frameworks/unity_test_xml_parser.cpp: In member function ‘virtual std::vector<duckdb::ValidationEvent> duckdb::UnityTestXmlParser::parseFile(duckdb::ClientContext&, const string&) const’:
+/work/duck_hunt/src/parsers/test_frameworks/unity_test_xml_parser.cpp:109:27: error: no matching function for call to ‘duckdb::FileHandle::Write(char*, std::__cxx11::basic_string<char>::size_type, int)’
+  109 |         file_handle->Write(const_cast<char *>(xml_content.data()), xml_content.size(), 0);
+      |         ~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /work/duck_hunt/duckdb/src/include/duckdb/common/cgroups.hpp:13,
+                 from /work/duck_hunt/duckdb/src/include/duckdb/main/config.hpp:15,
+                 from /work/duck_hunt/duckdb/src/include/duckdb/main/client_context_state.hpp:14,
+                 from /work/duck_hunt/duckdb/src/include/duckdb/main/client_context.hpp:22,
+                 from /work/duck_hunt/src/parsers/base/parser_interface.hpp:7,
+                 from /work/duck_hunt/src/parsers/base/xml_parser_base.hpp:3,
+                 from /work/duck_hunt/src/parsers/test_frameworks/unity_test_xml_parser.hpp:3,
+                 from /work/duck_hunt/src/parsers/test_frameworks/unity_test_xml_parser.cpp:1:
+/work/duck_hunt/duckdb/src/include/duckdb/common/file_system.hpp:68:28: note: candidate: ‘int64_t duckdb::FileHandle::Write(void*, duckdb::idx_t)’
+   68 |         DUCKDB_API int64_t Write(void *buffer, idx_t nr_bytes);
+      |                            ^~~~~
+/work/duck_hunt/duckdb/src/include/duckdb/common/file_system.hpp:68:28: note:   candidate expects 2 arguments, 3 provided
+/work/duck_hunt/duckdb/src/include/duckdb/common/file_system.hpp:69:28: note: candidate: ‘int64_t duckdb::FileHandle::Write(duckdb::QueryContext, void*, duckdb::idx_t)’
+   69 |         DUCKDB_API int64_t Write(QueryContext context, void *buffer, idx_t nr_bytes);
+      |                            ^~~~~
+/work/duck_hunt/duckdb/src/include/duckdb/common/file_system.hpp:69:47: note:   no known conversion for argument 1 from ‘char*’ to ‘duckdb::QueryContext’
+   69 |         DUCKDB_API int64_t Write(QueryContext context, void *buffer, idx_t nr_bytes);
+      |                                  ~~~~~~~~~~~~~^~~~~~~
+/work/duck_hunt/duckdb/src/include/duckdb/common/file_system.hpp:74:25: note: candidate: ‘void duckdb::FileHandle::Write(duckdb::QueryContext, void*, duckdb::idx_t, duckdb::idx_t)’
+   74 |         DUCKDB_API void Write(QueryContext context, void *buffer, idx_t nr_bytes, idx_t location);
+      |                         ^~~~~
+/work/duck_hunt/duckdb/src/include/duckdb/common/file_system.hpp:74:25: note:   candidate expects 4 arguments, 3 provided
+gmake[3]: *** [extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/build.make:2123: extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/src/parsers/test_frameworks/unity_test_xml_parser.cpp.o] Error 1
+gmake[3]: *** Waiting for unfinished jobs....
+gmake[2]: *** [CMakeFiles/Makefile2:9439: extension/duck_hunt/CMakeFiles/duck_hunt_extension.dir/all] Error 2
+gmake[1]: *** [Makefile:136: all] Error 2
+gmake[1]: Leaving directory '/work/duck_hunt/build/release'
+make: *** [extension-ci-tools/makefiles/duckdb_extension.Makefile:169: release] Error 2

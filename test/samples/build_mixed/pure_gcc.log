@@ -1,0 +1,172 @@
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:26:9: error: ‘yyjson_doc’ was not declared in this scope
+   26 |         yyjson_doc *doc = yyjson_read(content.c_str(), content.length(), 0);
+      |         ^~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:26:21: error: ‘doc’ was not declared in this scope
+   26 |         yyjson_doc *doc = yyjson_read(content.c_str(), content.length(), 0);
+      |                     ^~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:26:27: error: ‘yyjson_read’ was not declared in this scope
+   26 |         yyjson_doc *doc = yyjson_read(content.c_str(), content.length(), 0);
+      |                           ^~~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:31:9: error: ‘yyjson_val’ was not declared in this scope
+   31 |         yyjson_val *root = yyjson_doc_get_root(doc);
+      |         ^~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:31:21: error: ‘root’ was not declared in this scope
+   31 |         yyjson_val *root = yyjson_doc_get_root(doc);
+      |                     ^~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:31:28: error: ‘yyjson_doc_get_root’ was not declared in this scope
+   31 |         yyjson_val *root = yyjson_doc_get_root(doc);
+      |                            ^~~~~~~~~~~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:34:13: error: ‘yyjson_is_arr’ was not declared in this scope
+   34 |         if (yyjson_is_arr(root)) {
+      |             ^~~~~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:35:35: error: ‘yyjson_arr_size’ was not declared in this scope
+   35 |                 size_t arr_size = yyjson_arr_size(root);
+      |                                   ^~~~~~~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:41:37: error: ‘first’ was not declared in this scope
+   41 |                         yyjson_val *first = yyjson_arr_get_first(root);
+      |                                     ^~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:41:45: error: ‘yyjson_arr_get_first’ was not declared in this scope
+   41 |                         yyjson_val *first = yyjson_arr_get_first(root);
+      |                                             ^~~~~~~~~~~~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:42:29: error: ‘yyjson_is_obj’ was not declared in this scope
+   42 |                         if (yyjson_is_obj(first)) {
+      |                             ^~~~~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:43:45: error: ‘code’ was not declared in this scope
+   43 |                                 yyjson_val *code = yyjson_obj_get(first, "code");
+      |                                             ^~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:43:52: error: ‘yyjson_obj_get’ was not declared in this scope
+   43 |                                 yyjson_val *code = yyjson_obj_get(first, "code");
+      |                                                    ^~~~~~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:44:45: error: ‘filename’ was not declared in this scope; did you mean ‘rename’?
+   44 |                                 yyjson_val *filename = yyjson_obj_get(first, "filename");
+      |                                             ^~~~~~~~
+      |                                             rename
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:45:45: error: ‘location’ was not declared in this scope
+   45 |                                 yyjson_val *location = yyjson_obj_get(first, "location");
+      |                                             ^~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:47:53: error: ‘yyjson_is_str’ was not declared in this scope
+   47 |                                 is_valid = (code && yyjson_is_str(code)) && (filename && yyjson_is_str(filename)) &&
+      |                                                     ^~~~~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:53:9: error: ‘yyjson_doc_free’ was not declared in this scope
+   53 |         yyjson_doc_free(doc);
+      |         ^~~~~~~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp: In member function ‘virtual std::vector<duckdb::ValidationEvent> duckdb::RuffJsonParser::parse(const string&) const’:
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:60:9: error: ‘yyjson_doc’ was not declared in this scope
+   60 |         yyjson_doc *doc = yyjson_read(content.c_str(), content.length(), 0);
+      |         ^~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:60:21: error: ‘doc’ was not declared in this scope
+   60 |         yyjson_doc *doc = yyjson_read(content.c_str(), content.length(), 0);
+      |                     ^~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:60:27: error: ‘yyjson_read’ was not declared in this scope
+   60 |         yyjson_doc *doc = yyjson_read(content.c_str(), content.length(), 0);
+      |                           ^~~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:65:9: error: ‘yyjson_val’ was not declared in this scope
+   65 |         yyjson_val *root = yyjson_doc_get_root(doc);
+      |         ^~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:65:21: error: ‘root’ was not declared in this scope
+   65 |         yyjson_val *root = yyjson_doc_get_root(doc);
+      |                     ^~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:65:28: error: ‘yyjson_doc_get_root’ was not declared in this scope
+   65 |         yyjson_val *root = yyjson_doc_get_root(doc);
+      |                            ^~~~~~~~~~~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:66:14: error: ‘yyjson_is_arr’ was not declared in this scope
+   66 |         if (!yyjson_is_arr(root)) {
+      |              ^~~~~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:67:17: error: ‘yyjson_doc_free’ was not declared in this scope
+   67 |                 yyjson_doc_free(doc);
+      |                 ^~~~~~~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:72:21: error: ‘issue’ was not declared in this scope
+   72 |         yyjson_val *issue;
+      |                     ^~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:75:9: error: ‘yyjson_arr_foreach’ was not declared in this scope
+   75 |         yyjson_arr_foreach(root, idx, max, issue) {
+      |         ^~~~~~~~~~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:191:9: error: ‘yyjson_doc_free’ was not declared in this scope
+  191 |         yyjson_doc_free(doc);
+      |         ^~~~~~~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:26:9: error: ‘yyjson_doc’ was not declared in this scope
+   26 |         yyjson_doc *doc = yyjson_read(content.c_str(), content.length(), 0);
+      |         ^~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:26:21: error: ‘doc’ was not declared in this scope
+   26 |         yyjson_doc *doc = yyjson_read(content.c_str(), content.length(), 0);
+      |                     ^~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:26:27: error: ‘yyjson_read’ was not declared in this scope
+   26 |         yyjson_doc *doc = yyjson_read(content.c_str(), content.length(), 0);
+      |                           ^~~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:31:9: error: ‘yyjson_val’ was not declared in this scope
+   31 |         yyjson_val *root = yyjson_doc_get_root(doc);
+      |         ^~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:31:21: error: ‘root’ was not declared in this scope
+   31 |         yyjson_val *root = yyjson_doc_get_root(doc);
+      |                     ^~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:31:28: error: ‘yyjson_doc_get_root’ was not declared in this scope
+   31 |         yyjson_val *root = yyjson_doc_get_root(doc);
+      |                            ^~~~~~~~~~~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:34:13: error: ‘yyjson_is_arr’ was not declared in this scope
+   34 |         if (yyjson_is_arr(root)) {
+      |             ^~~~~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:35:35: error: ‘yyjson_arr_size’ was not declared in this scope
+   35 |                 size_t arr_size = yyjson_arr_size(root);
+      |                                   ^~~~~~~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:41:37: error: ‘first’ was not declared in this scope
+   41 |                         yyjson_val *first = yyjson_arr_get_first(root);
+      |                                     ^~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:41:45: error: ‘yyjson_arr_get_first’ was not declared in this scope
+   41 |                         yyjson_val *first = yyjson_arr_get_first(root);
+      |                                             ^~~~~~~~~~~~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:42:29: error: ‘yyjson_is_obj’ was not declared in this scope
+   42 |                         if (yyjson_is_obj(first)) {
+      |                             ^~~~~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:43:45: error: ‘code’ was not declared in this scope
+   43 |                                 yyjson_val *code = yyjson_obj_get(first, "code");
+      |                                             ^~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:43:52: error: ‘yyjson_obj_get’ was not declared in this scope
+   43 |                                 yyjson_val *code = yyjson_obj_get(first, "code");
+      |                                                    ^~~~~~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:44:45: error: ‘filename’ was not declared in this scope; did you mean ‘rename’?
+   44 |                                 yyjson_val *filename = yyjson_obj_get(first, "filename");
+      |                                             ^~~~~~~~
+      |                                             rename
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:45:45: error: ‘location’ was not declared in this scope
+   45 |                                 yyjson_val *location = yyjson_obj_get(first, "location");
+      |                                             ^~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:47:53: error: ‘yyjson_is_str’ was not declared in this scope
+   47 |                                 is_valid = (code && yyjson_is_str(code)) && (filename && yyjson_is_str(filename)) &&
+      |                                                     ^~~~~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:53:9: error: ‘yyjson_doc_free’ was not declared in this scope
+   53 |         yyjson_doc_free(doc);
+      |         ^~~~~~~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp: In member function ‘virtual std::vector<duckdb::ValidationEvent> duckdb::RuffJsonParser::parse(const string&) const’:
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:60:9: error: ‘yyjson_doc’ was not declared in this scope
+   60 |         yyjson_doc *doc = yyjson_read(content.c_str(), content.length(), 0);
+      |         ^~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:60:21: error: ‘doc’ was not declared in this scope
+   60 |         yyjson_doc *doc = yyjson_read(content.c_str(), content.length(), 0);
+      |                     ^~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:60:27: error: ‘yyjson_read’ was not declared in this scope
+   60 |         yyjson_doc *doc = yyjson_read(content.c_str(), content.length(), 0);
+      |                           ^~~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:65:9: error: ‘yyjson_val’ was not declared in this scope
+   65 |         yyjson_val *root = yyjson_doc_get_root(doc);
+      |         ^~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:65:21: error: ‘root’ was not declared in this scope
+   65 |         yyjson_val *root = yyjson_doc_get_root(doc);
+      |                     ^~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:65:28: error: ‘yyjson_doc_get_root’ was not declared in this scope
+   65 |         yyjson_val *root = yyjson_doc_get_root(doc);
+      |                            ^~~~~~~~~~~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:66:14: error: ‘yyjson_is_arr’ was not declared in this scope
+   66 |         if (!yyjson_is_arr(root)) {
+      |              ^~~~~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:67:17: error: ‘yyjson_doc_free’ was not declared in this scope
+   67 |                 yyjson_doc_free(doc);
+      |                 ^~~~~~~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:72:21: error: ‘issue’ was not declared in this scope
+   72 |         yyjson_val *issue;
+      |                     ^~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:75:9: error: ‘yyjson_arr_foreach’ was not declared in this scope
+   75 |         yyjson_arr_foreach(root, idx, max, issue) {
+      |         ^~~~~~~~~~~~~~~~~~
+/work/duck_hunt/src/parsers/linting_tools/ruff_json_parser.cpp:191:9: error: ‘yyjson_doc_free’ was not declared in this scope
+  191 |         yyjson_doc_free(doc);
+      |         ^~~~~~~~~~~~~~~
