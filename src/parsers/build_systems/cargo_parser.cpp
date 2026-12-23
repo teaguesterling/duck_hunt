@@ -6,6 +6,21 @@
 
 namespace duckdb {
 
+// Extend an event over the rest of its diagnostic block (up to the next blank line),
+// so log_content and log_line_end cover the location, source lines and help/note parts.
+static void ExtendDiagnosticBlock(SafeParsing::SafeLineReader &reader, ValidationEvent &event,
+                                  const std::string &location_line) {
+	event.log_content += "\n" + location_line;
+	std::string next;
+	while (reader.getLine(next)) {
+		if (next.find_first_not_of(" \t") == std::string::npos) {
+			break;
+		}
+		event.log_content += "\n" + next;
+		event.log_line_end = reader.lineNumber();
+	}
+}
+
 bool CargoParser::canParse(const std::string &content) const {
 	// Check for Cargo/Rust patterns
 	return (content.find("error[E") != std::string::npos && content.find("-->") != std::string::npos) ||
@@ -66,6 +81,7 @@ std::vector<ValidationEvent> CargoParser::parse(const std::string &content) cons
 					event.log_line_start = start_line;
 					event.log_line_end = reader.lineNumber();
 
+					ExtendDiagnosticBlock(reader, event, location_line);
 					events.push_back(event);
 				}
 			}
@@ -100,6 +116,7 @@ std::vector<ValidationEvent> CargoParser::parse(const std::string &content) cons
 						event.log_line_start = start_line;
 						event.log_line_end = reader.lineNumber();
 
+						ExtendDiagnosticBlock(reader, event, location_line);
 						events.push_back(event);
 					}
 				}
