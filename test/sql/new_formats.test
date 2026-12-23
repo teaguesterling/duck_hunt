@@ -2151,6 +2151,21 @@ FROM read_duck_hunt_log('test/samples/build_systems/cargo_build_errors.txt', 'ca
 test/samples/build_systems/cargo_build_errors.txt
 
 # -----------------------------------------------------------------------------
+# Test 230b: cargo_build - log_content and line range cover the whole diagnostic block
+# (a reader that shows log_content must see the --> location, source line and caret; #87)
+# -----------------------------------------------------------------------------
+query IIII
+SELECT event_id, log_line_start, log_line_end, len(string_split(log_content, chr(10))) AS content_lines
+FROM read_duck_hunt_log('test/samples/build_systems/cargo_build_errors.txt', 'cargo_build')
+ORDER BY event_id;
+----
+1	2	6	5
+2	8	17	10
+3	19	34	16
+4	36	42	7
+5	47	47	1
+
+# -----------------------------------------------------------------------------
 # Test 231: gradle_build - count and severity breakdown
 # -----------------------------------------------------------------------------
 query II
