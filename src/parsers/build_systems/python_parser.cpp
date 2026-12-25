@@ -66,7 +66,7 @@ std::vector<ValidationEvent> PythonBuildParser::parse(const std::string &content
 			event.message = line;
 			event.ref_line = -1;
 			event.ref_column = -1;
-			event.log_content = content;
+			event.log_content = line;
 			event.structured_data = "python_build";
 
 			// Extract package name
@@ -90,7 +90,7 @@ std::vector<ValidationEvent> PythonBuildParser::parse(const std::string &content
 			event.category = "compilation";
 			event.severity = "error";
 			event.message = line;
-			event.log_content = content;
+			event.log_content = line;
 			event.structured_data = "python_build";
 
 			// Extract file and line info from C compilation errors
@@ -116,7 +116,7 @@ std::vector<ValidationEvent> PythonBuildParser::parse(const std::string &content
 			event.category = "test";
 			event.severity = "error";
 			event.message = line;
-			event.log_content = content;
+			event.log_content = line;
 			event.structured_data = "python_build";
 
 			// Extract test name
@@ -144,7 +144,7 @@ std::vector<ValidationEvent> PythonBuildParser::parse(const std::string &content
 			event.category = "test";
 			event.severity = "error";
 			event.message = line;
-			event.log_content = content;
+			event.log_content = line;
 			event.structured_data = "python_build";
 
 			// Extract test name
@@ -172,7 +172,7 @@ std::vector<ValidationEvent> PythonBuildParser::parse(const std::string &content
 			event.category = "assertion";
 			event.severity = "error";
 			event.message = line;
-			event.log_content = content;
+			event.log_content = line;
 			event.structured_data = "python_build";
 
 			// These are usually part of a test failure context
@@ -199,7 +199,7 @@ std::vector<ValidationEvent> PythonBuildParser::parse(const std::string &content
 				event.ref_line = SafeParsing::SafeStoi(loc_match[2].str());
 				event.function_name = loc_match[3].str();
 				event.message = line;
-				event.log_content = content;
+				event.log_content = line;
 				event.structured_data = "python_build";
 				event.log_line_start = current_line_num;
 				event.log_line_end = current_line_num;
@@ -220,7 +220,7 @@ std::vector<ValidationEvent> PythonBuildParser::parse(const std::string &content
 			event.message = line;
 			event.ref_line = -1;
 			event.ref_column = -1;
-			event.log_content = content;
+			event.log_content = line;
 			event.structured_data = "python_build";
 
 			// Extract command name
@@ -244,7 +244,7 @@ std::vector<ValidationEvent> PythonBuildParser::parse(const std::string &content
 			event.category = "compilation";
 			event.severity = "warning";
 			event.message = line;
-			event.log_content = content;
+			event.log_content = line;
 			event.structured_data = "python_build";
 
 			// Extract file and line info
