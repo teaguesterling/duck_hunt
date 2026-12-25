@@ -1,0 +1,19 @@
+# name: test/sql/pytest_cov_text_log_content.test
+# description: pytest_cov_text gives each event its own log lines, not the whole log (#94)
+# group: [sql]
+
+require duck_hunt
+
+# Each event holds only the line it came from, so log_content never grows with the log.
+query I
+SELECT count(*) FROM parse_duck_hunt_log(E'============================= test session starts ==============================\nplatform linux -- Python 3.11.0, pytest-7.4.0, pluggy-1.3.0\ncollected 2 items\n\n----------- coverage: platform linux, python 3.11.0 -----------\nName      Stmts   Miss  Cover\n-----------------------------\nsrc/a.py     10      2    80%\nsrc/b.py     20      0   100%\nTOTAL        30      2    93%', 'pytest_cov_text')
+WHERE log_content LIKE '%' || chr(10) || '%';
+----
+0
+
+# The TOTAL row event holds the TOTAL line, and its line range is that one line.
+query III
+SELECT log_content, log_line_start, log_line_end FROM parse_duck_hunt_log(E'============================= test session starts ==============================\nplatform linux -- Python 3.11.0, pytest-7.4.0, pluggy-1.3.0\ncollected 2 items\n\n----------- coverage: platform linux, python 3.11.0 -----------\nName      Stmts   Miss  Cover\n-----------------------------\nsrc/a.py     10      2    80%\nsrc/b.py     20      0   100%\nTOTAL        30      2    93%', 'pytest_cov_text')
+WHERE log_content LIKE 'TOTAL%';
+----
+TOTAL        30      2    93%	10	10
