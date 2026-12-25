@@ -1,0 +1,19 @@
+# name: test/sql/python_build_log_content.test
+# description: python_build gives each event its own log lines, not the whole log (#94)
+# group: [sql]
+
+require duck_hunt
+
+# Each event holds only the line it came from, so log_content never grows with the log.
+query I
+SELECT count(*) FROM parse_duck_hunt_log(E'ERROR: Failed building wheel for foo\nFAILED tests/test_a.py::test_one - assert 1 == 2\nFAILED tests/test_a.py::test_two - assert 3 == 4', 'python_build')
+WHERE log_content LIKE '%' || chr(10) || '%';
+----
+0
+
+# The second FAILED event holds its own line, and its line range is that one line.
+query III
+SELECT log_content, log_line_start, log_line_end FROM parse_duck_hunt_log(E'ERROR: Failed building wheel for foo\nFAILED tests/test_a.py::test_one - assert 1 == 2\nFAILED tests/test_a.py::test_two - assert 3 == 4', 'python_build')
+WHERE log_content LIKE '%test_two%';
+----
+FAILED tests/test_a.py::test_two - assert 3 == 4	3	3
