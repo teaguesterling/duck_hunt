@@ -188,14 +188,13 @@ SELECT tool_name FROM parse_duck_hunt_log('make: *** [Makefile:10: all] Error 2'
 ----
 make
 
-# Test: Order matters — make_error is tried first (and adds the gcc diagnostic after its own events, #88)
+# Test: Order matters — make_error is tried first
 query I
 SELECT tool_name FROM parse_duck_hunt_log(
 'file.cpp:1:1: error: test
 make: *** [Makefile:10: all] Error 2', 'make_error,gcc_text');
 ----
 make
-gcc
 
 # Test: Whitespace around commas is tolerated
 query I

@@ -181,3 +181,27 @@ WHERE log_line_start = 23 ORDER BY event_id;
 ----
 github_actions	(empty)	NULL	NULL
 gcc	D:/src/file.cpp	117	13
+
+# F1 (#97): a comma list behaves as before #88: make_error wins and no gcc rows are added
+query I
+SELECT tool_name FROM parse_duck_hunt_log(
+'file.cpp:1:1: error: test
+make: *** [Makefile:10: all] Error 2', 'make_error,gcc_text');
+----
+make
+
+# F1 (#97): a list whose make_error finds no make line falls through to gcc_text as before
+query I
+SELECT DISTINCT tool_name FROM parse_duck_hunt_log('file.cpp:1:1: error: test', 'make_error,gcc_text');
+----
+compiler
+
+# F2 (#97): the timestamp strip takes 6 fraction digits and no fraction
+query IIII
+SELECT ref_file, ref_line, ref_column, tool_name FROM parse_duck_hunt_log(
+'2024-05-01T10:00:00.123456Z file.cpp:7:3: error: six digits
+2024-05-01T10:00:01Z other.cpp:9:1: error: no fraction', 'github_actions')
+WHERE tool_name = 'gcc' ORDER BY ref_line;
+----
+file.cpp	7	3	gcc
+other.cpp	9	1	gcc

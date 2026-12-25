@@ -78,7 +78,7 @@ static bool AddsCompilerDiagnostics(const std::string &format_name) {
 	return format_name == "github_actions" || format_name == "make_error";
 }
 
-// Drop the "YYYY-MM-DDTHH:MM:SS.fffffffZ " prefix that GitHub Actions puts on each line,
+// Drop the "YYYY-MM-DDTHH:MM:SS[.f...]Z " prefix that GitHub Actions puts on each line,
 // and any ##[error]/##[warning] marker, so gcc_text sees "file:line:col". Line count and order are unchanged.
 static std::string StripActionsTimestamps(const std::string &content) {
 	std::string out;
@@ -88,10 +88,24 @@ static std::string StripActionsTimestamps(const std::string &content) {
 		size_t eol = content.find('\n', pos);
 		size_t end = eol == std::string::npos ? content.size() : eol + 1;
 		size_t skip = 0;
-		// "2024-05-01T10:00:00.0000000Z " is 29 chars; require its fixed punctuation.
-		if (end - pos > 29 && content[pos + 4] == '-' && content[pos + 10] == 'T' && content[pos + 13] == ':' &&
-		    content[pos + 27] == 'Z' && content[pos + 28] == ' ') {
-			skip = 29;
+		// "YYYY-MM-DDTHH:MM:SSZ " with 0 to 9 fraction digits, then one space, at line start only.
+		size_t line_len = end - pos;
+		if (line_len > 20 && content[pos + 4] == '-' && content[pos + 10] == 'T' && content[pos + 13] == ':') {
+			size_t i = 19;
+			if (content[pos + i] == '.') {
+				size_t digits = 0;
+				i++;
+				while (i < line_len && digits < 9 && content[pos + i] >= '0' && content[pos + i] <= '9') {
+					i++;
+					digits++;
+				}
+				if (digits == 0) {
+					i = 0;
+				}
+			}
+			if (i > 0 && i + 1 < line_len && content[pos + i] == 'Z' && content[pos + i + 1] == ' ') {
+				skip = i + 2;
+			}
 		}
 		// A "##[error]" or "##[warning]" annotation marker sits before the text it marks.
 		for (const char *marker : {"##[error]", "##[warning]"}) {
@@ -237,9 +251,12 @@ static std::string ExtractConfigPath(const std::string &format_name) {
 
 static std::vector<ValidationEvent> ParseContentSingle(ClientContext &context, const std::string &content,
                                                        const std::string &format_name);
+static std::vector<ValidationEvent> ParseContentImpl(ClientContext &context, const std::string &content,
+                                                     const std::string &format_name, bool add_gcc);
 
-std::vector<ValidationEvent> ParseContent(ClientContext &context, const std::string &content,
-                                          const std::string &format_name) {
+// add_gcc is false for an entry of a comma list: a list behaves as before #88.
+static std::vector<ValidationEvent> ParseContentImpl(ClientContext &context, const std::string &content,
+                                                     const std::string &format_name, bool add_gcc) {
 	std::vector<ValidationEvent> events;
 
 	if (format_name.empty() || format_name == "unknown" || format_name == "auto") {
@@ -254,7 +271,7 @@ std::vector<ValidationEvent> ParseContent(ClientContext &context, const std::str
 		return MergeBuildEvents(per_format);
 	}
 
-	if (AddsCompilerDiagnostics(format_name)) {
+	if (add_gcc && AddsCompilerDiagnostics(format_name)) {
 		auto wrapped = ParseContentSingle(context, content, format_name);
 		auto gcc_events = ParseContentSingle(
 		    context, format_name == "github_actions" ? StripActionsTimestamps(content) : content, "gcc_text");
@@ -270,6 +287,11 @@ std::vector<ValidationEvent> ParseContent(ClientContext &context, const std::str
 	return ParseContentSingle(context, content, format_name);
 }
 
+std::vector<ValidationEvent> ParseContent(ClientContext &context, const std::string &content,
+                                          const std::string &format_name) {
+	return ParseContentImpl(context, content, format_name, true);
+}
+
 static std::vector<ValidationEvent> ParseContentSingle(ClientContext &context, const std::string &content,
                                                        const std::string &format_name) {
 	std::vector<ValidationEvent> events;
@@ -279,7 +301,7 @@ static std::vector<ValidationEvent> ParseContentSingle(ClientContext &context, c
 	auto format_list = SplitFormatList(format_name);
 	if (!format_list.empty()) {
 		for (const auto &fmt : format_list) {
-			auto fmt_events = ParseContent(context, content, fmt);
+			auto fmt_events = ParseContentImpl(context, content, fmt, false);
 			if (!fmt_events.empty()) {
 				return fmt_events;
 			}
@@ -444,15 +466,15 @@ std::vector<ValidationEvent> ParseContentRegexp(const std::string &content, cons
 	return events;
 }
 
-std::vector<ValidationEvent> ParseFile(ClientContext &context, const std::string &file_path,
-                                       const std::string &format_name) {
+static std::vector<ValidationEvent> ParseFileImpl(ClientContext &context, const std::string &file_path,
+                                                  const std::string &format_name, bool add_gcc) {
 	std::vector<ValidationEvent> events;
 
 	if (format_name.empty() || format_name == "unknown" || format_name == "auto") {
 		return events;
 	}
 
-	if (format_name == kBuildMergeFormat || AddsCompilerDiagnostics(format_name)) {
+	if (format_name == kBuildMergeFormat || (add_gcc && AddsCompilerDiagnostics(format_name))) {
 		std::string content = ReadContentFromSource(context, file_path);
 		if (content.empty()) {
 			return events;
@@ -466,7 +488,7 @@ std::vector<ValidationEvent> ParseFile(ClientContext &context, const std::string
 	auto format_list = SplitFormatList(format_name);
 	if (!format_list.empty()) {
 		for (const auto &fmt : format_list) {
-			auto fmt_events = ParseFile(context, file_path, fmt);
+			auto fmt_events = ParseFileImpl(context, file_path, fmt, false);
 			if (!fmt_events.empty()) {
 				return fmt_events;
 			}
@@ -528,6 +550,11 @@ std::vector<ValidationEvent> ParseFile(ClientContext &context, const std::string
 	}
 
 	return events;
+}
+
+std::vector<ValidationEvent> ParseFile(ClientContext &context, const std::string &file_path,
+                                       const std::string &format_name) {
+	return ParseFileImpl(context, file_path, format_name, true);
 }
 
 } // namespace duckdb
