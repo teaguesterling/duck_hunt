@@ -21,7 +21,7 @@ LIMIT 4;
 query IIIT
 SELECT log_line_start, log_line_end, ref_line, message
 FROM read_duck_hunt_log('test/samples/make.out', 'make_error')
-WHERE log_line_start IS NOT NULL
+WHERE log_line_start IS NOT NULL AND tool_name = 'make'
 ORDER BY log_line_start;
 ----
 13	13	NULL	make: *** [Makefile:23: build/main.o] Error 1
@@ -51,11 +51,11 @@ WHERE log_line_start IS NOT NULL;
 ----
 2
 
-# Test 4b: make_error only captures make-specific lines (not GCC diagnostics)
+# Test 4b: make_error keeps the make line (13) and adds the gcc diagnostics (first at 2), #88
 query I
 SELECT MIN(log_line_start)
 FROM read_duck_hunt_log('test/samples/make.out', 'make_error')
-WHERE log_line_start IS NOT NULL;
+WHERE log_line_start IS NOT NULL AND tool_name = 'make';
 ----
 13
 

@@ -71,6 +71,56 @@ static std::vector<ValidationEvent> MergeBuildEvents(std::vector<std::vector<Val
 	return kept;
 }
 
+// An explicit github_actions or make_error run also reports the compiler diagnostics
+// inside the step or the make run (#88). They follow the wrapper's events, which keep
+// their ids and order; ids continue from the wrapper's last id, in line order.
+static bool AddsCompilerDiagnostics(const std::string &format_name) {
+	return format_name == "github_actions" || format_name == "make_error";
+}
+
+// Drop the "YYYY-MM-DDTHH:MM:SS[.f...]Z " prefix that GitHub Actions puts on each line,
+// and any ##[error]/##[warning] marker, so gcc_text sees "file:line:col". Line count and order are unchanged.
+static std::string StripActionsTimestamps(const std::string &content) {
+	std::string out;
+	out.reserve(content.size());
+	size_t pos = 0;
+	while (pos < content.size()) {
+		size_t eol = content.find('\n', pos);
+		size_t end = eol == std::string::npos ? content.size() : eol + 1;
+		size_t skip = 0;
+		// "YYYY-MM-DDTHH:MM:SSZ " with 0 to 9 fraction digits, then one space, at line start only.
+		size_t line_len = end - pos;
+		if (line_len > 20 && content[pos + 4] == '-' && content[pos + 10] == 'T' && content[pos + 13] == ':') {
+			size_t i = 19;
+			if (content[pos + i] == '.') {
+				size_t digits = 0;
+				i++;
+				while (i < line_len && digits < 9 && content[pos + i] >= '0' && content[pos + i] <= '9') {
+					i++;
+					digits++;
+				}
+				if (digits == 0) {
+					i = 0;
+				}
+			}
+			if (i > 0 && i + 1 < line_len && content[pos + i] == 'Z' && content[pos + i + 1] == ' ') {
+				skip = i + 2;
+			}
+		}
+		// A "##[error]" or "##[warning]" annotation marker sits before the text it marks.
+		for (const char *marker : {"##[error]", "##[warning]"}) {
+			size_t len = std::char_traits<char>::length(marker);
+			if (content.compare(pos + skip, len, marker) == 0) {
+				skip += len;
+				break;
+			}
+		}
+		out.append(content, pos + skip, end - pos - skip);
+		pos = end;
+	}
+	return out;
+}
+
 // Split a comma-separated format string into individual format names.
 // Trims whitespace from each entry. Returns empty vector if no commas found.
 // Intentionally lenient: empty tokens from double commas or trailing commas
@@ -199,8 +249,14 @@ static std::string ExtractConfigPath(const std::string &format_name) {
 	return format_name;
 }
 
-std::vector<ValidationEvent> ParseContent(ClientContext &context, const std::string &content,
-                                          const std::string &format_name) {
+static std::vector<ValidationEvent> ParseContentSingle(ClientContext &context, const std::string &content,
+                                                       const std::string &format_name);
+static std::vector<ValidationEvent> ParseContentImpl(ClientContext &context, const std::string &content,
+                                                     const std::string &format_name, bool add_gcc);
+
+// add_gcc is false for an entry of a comma list: a list behaves as before #88.
+static std::vector<ValidationEvent> ParseContentImpl(ClientContext &context, const std::string &content,
+                                                     const std::string &format_name, bool add_gcc) {
 	std::vector<ValidationEvent> events;
 
 	if (format_name.empty() || format_name == "unknown" || format_name == "auto") {
@@ -210,17 +266,42 @@ std::vector<ValidationEvent> ParseContent(ClientContext &context, const std::str
 	if (format_name == kBuildMergeFormat) {
 		std::vector<std::vector<ValidationEvent>> per_format;
 		for (auto *fmt : BUILD_MERGE_FORMATS) {
-			per_format.push_back(ParseContent(context, content, fmt));
+			per_format.push_back(ParseContentSingle(context, content, fmt));
 		}
 		return MergeBuildEvents(per_format);
 	}
+
+	if (add_gcc && AddsCompilerDiagnostics(format_name)) {
+		auto wrapped = ParseContentSingle(context, content, format_name);
+		auto gcc_events = ParseContentSingle(
+		    context, format_name == "github_actions" ? StripActionsTimestamps(content) : content, "gcc_text");
+		int64_t next_id = wrapped.empty() ? 1 : wrapped.back().event_id + 1;
+		for (auto &event : gcc_events) {
+			event.event_id = next_id++;
+			event.tool_name = "gcc";
+			wrapped.push_back(std::move(event));
+		}
+		return wrapped;
+	}
+
+	return ParseContentSingle(context, content, format_name);
+}
+
+std::vector<ValidationEvent> ParseContent(ClientContext &context, const std::string &content,
+                                          const std::string &format_name) {
+	return ParseContentImpl(context, content, format_name, true);
+}
+
+static std::vector<ValidationEvent> ParseContentSingle(ClientContext &context, const std::string &content,
+                                                       const std::string &format_name) {
+	std::vector<ValidationEvent> events;
 
 	// Check for comma-separated format list (e.g., "gcc_text,make_error,cake_error")
 	// Try each format in order, return events from first one that produces results.
 	auto format_list = SplitFormatList(format_name);
 	if (!format_list.empty()) {
 		for (const auto &fmt : format_list) {
-			auto fmt_events = ParseContent(context, content, fmt);
+			auto fmt_events = ParseContentImpl(context, content, fmt, false);
 			if (!fmt_events.empty()) {
 				return fmt_events;
 			}
@@ -385,15 +466,15 @@ std::vector<ValidationEvent> ParseContentRegexp(const std::string &content, cons
 	return events;
 }
 
-std::vector<ValidationEvent> ParseFile(ClientContext &context, const std::string &file_path,
-                                       const std::string &format_name) {
+static std::vector<ValidationEvent> ParseFileImpl(ClientContext &context, const std::string &file_path,
+                                                  const std::string &format_name, bool add_gcc) {
 	std::vector<ValidationEvent> events;
 
 	if (format_name.empty() || format_name == "unknown" || format_name == "auto") {
 		return events;
 	}
 
-	if (format_name == kBuildMergeFormat) {
+	if (format_name == kBuildMergeFormat || (add_gcc && AddsCompilerDiagnostics(format_name))) {
 		std::string content = ReadContentFromSource(context, file_path);
 		if (content.empty()) {
 			return events;
@@ -407,7 +488,7 @@ std::vector<ValidationEvent> ParseFile(ClientContext &context, const std::string
 	auto format_list = SplitFormatList(format_name);
 	if (!format_list.empty()) {
 		for (const auto &fmt : format_list) {
-			auto fmt_events = ParseFile(context, file_path, fmt);
+			auto fmt_events = ParseFileImpl(context, file_path, fmt, false);
 			if (!fmt_events.empty()) {
 				return fmt_events;
 			}
@@ -469,6 +550,11 @@ std::vector<ValidationEvent> ParseFile(ClientContext &context, const std::string
 	}
 
 	return events;
+}
+
+std::vector<ValidationEvent> ParseFile(ClientContext &context, const std::string &file_path,
+                                       const std::string &format_name) {
+	return ParseFileImpl(context, file_path, format_name, true);
 }
 
 } // namespace duckdb
