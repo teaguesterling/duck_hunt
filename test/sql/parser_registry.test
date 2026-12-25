@@ -36,8 +36,9 @@ pylint
 
 # Test make alias
 query I
-SELECT DISTINCT tool_name FROM parse_duck_hunt_log(E'src/main.c:15:5: error: undeclared identifier\nmake: *** [Makefile:23: build/main] Error 1', 'make');
+SELECT DISTINCT tool_name FROM parse_duck_hunt_log(E'src/main.c:15:5: error: undeclared identifier\nmake: *** [Makefile:23: build/main] Error 1', 'make') ORDER BY tool_name;
 ----
+gcc
 make
 
 # Test gtest alias

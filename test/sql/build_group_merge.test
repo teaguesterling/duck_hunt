@@ -122,3 +122,62 @@ FROM read_duck_hunt_log('test/samples/build_mixed/small_mixed.log', 'auto')
 WHERE severity = 'error';
 ----
 8	8
+
+# =============================================================================
+# #88: an explicit github_actions or make_error also reports the compiler diagnostics
+# =============================================================================
+
+# make_error alone reports the two make lines; the six gcc diagnostics are added
+query II
+SELECT count(*) FILTER (WHERE tool_name = 'make'), count(*) FILTER (WHERE tool_name = 'gcc')
+FROM read_duck_hunt_log('test/samples/build_systems/make_errors.txt', 'make_error');
+----
+2	6
+
+# the gcc events carry file, line and column
+query ITII
+SELECT count(*), min(ref_file), min(ref_line), min(ref_column)
+FROM read_duck_hunt_log('test/samples/build_systems/make_errors.txt', 'make_error')
+WHERE tool_name = 'gcc' AND ref_file = 'src/main.c' AND ref_line = 15;
+----
+1	src/main.c	15	5
+
+# github_actions keeps its step event and adds the two gcc errors
+query II
+SELECT count(*) FILTER (WHERE tool_name != 'gcc'), count(*) FILTER (WHERE tool_name = 'gcc')
+FROM read_duck_hunt_log('test/samples/github_actions_make_failure.txt', 'github_actions');
+----
+1	2
+
+query ITI
+SELECT ref_file, tool_name, ref_line
+FROM read_duck_hunt_log('test/samples/github_actions_make_failure.txt', 'github_actions')
+WHERE tool_name = 'gcc' ORDER BY log_line_start;
+----
+src/main.c	gcc	15
+src/utils.c	gcc	8
+
+# the wrapper events keep ids and order; gcc events follow with later ids
+query I
+SELECT bool_and(g.event_id > w.event_id)
+FROM read_duck_hunt_log('test/samples/github_actions_make_failure.txt', 'github_actions') g,
+     read_duck_hunt_log('test/samples/github_actions_make_failure.txt', 'github_actions') w
+WHERE g.tool_name = 'gcc' AND w.tool_name != 'gcc';
+----
+true
+
+# gcc_text alone is unchanged: the same two diagnostics, no wrapper event
+query I
+SELECT count(*) FROM read_duck_hunt_log('test/samples/github_actions_make_failure.txt', 'gcc_text');
+----
+2
+
+# an ##[warning] annotation marker does not leak into ref_file; the annotation line is
+# also a wrapper event, so that line holds two events (no overlap dropping)
+query IIII
+SELECT tool_name, ref_file, ref_line, ref_column
+FROM read_duck_hunt_log('test/sample_github_actions_workflow_commands.log', 'github_actions')
+WHERE log_line_start = 23 ORDER BY event_id;
+----
+github_actions	(empty)	NULL	NULL
+gcc	D:/src/file.cpp	117	13

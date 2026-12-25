@@ -35,18 +35,20 @@ GROUP BY tool_name;
 ----
 3	go_test	1	1
 
-# Test 3: Read make error file (make_error parser only captures make-specific lines, not GCC diagnostics)
+# Test 3: Read make error file (make line plus gcc diagnostics, #88)
 statement ok
 CREATE TABLE make_file_results AS
 SELECT * FROM read_duck_hunt_log('workspace/make_error_sample.txt', 'make_error');
 
-# Verify make error file parsing results - make_error only captures the make failure line
+# Verify make error file parsing results - the make failure line and the gcc diagnostics
 query III
 SELECT COUNT(*), tool_name,
        COUNT(CASE WHEN status = 'ERROR' THEN 1 END) as errors
 FROM make_file_results
-GROUP BY tool_name;
+GROUP BY tool_name
+ORDER BY tool_name;
 ----
+4	gcc	2
 1	make	1
 
 # Test 3b: Read the same file with gcc_text to capture GCC diagnostics

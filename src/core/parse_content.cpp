@@ -71,6 +71,42 @@ static std::vector<ValidationEvent> MergeBuildEvents(std::vector<std::vector<Val
 	return kept;
 }
 
+// An explicit github_actions or make_error run also reports the compiler diagnostics
+// inside the step or the make run (#88). They follow the wrapper's events, which keep
+// their ids and order; ids continue from the wrapper's last id, in line order.
+static bool AddsCompilerDiagnostics(const std::string &format_name) {
+	return format_name == "github_actions" || format_name == "make_error";
+}
+
+// Drop the "YYYY-MM-DDTHH:MM:SS.fffffffZ " prefix that GitHub Actions puts on each line,
+// and any ##[error]/##[warning] marker, so gcc_text sees "file:line:col". Line count and order are unchanged.
+static std::string StripActionsTimestamps(const std::string &content) {
+	std::string out;
+	out.reserve(content.size());
+	size_t pos = 0;
+	while (pos < content.size()) {
+		size_t eol = content.find('\n', pos);
+		size_t end = eol == std::string::npos ? content.size() : eol + 1;
+		size_t skip = 0;
+		// "2024-05-01T10:00:00.0000000Z " is 29 chars; require its fixed punctuation.
+		if (end - pos > 29 && content[pos + 4] == '-' && content[pos + 10] == 'T' && content[pos + 13] == ':' &&
+		    content[pos + 27] == 'Z' && content[pos + 28] == ' ') {
+			skip = 29;
+		}
+		// A "##[error]" or "##[warning]" annotation marker sits before the text it marks.
+		for (const char *marker : {"##[error]", "##[warning]"}) {
+			size_t len = std::char_traits<char>::length(marker);
+			if (content.compare(pos + skip, len, marker) == 0) {
+				skip += len;
+				break;
+			}
+		}
+		out.append(content, pos + skip, end - pos - skip);
+		pos = end;
+	}
+	return out;
+}
+
 // Split a comma-separated format string into individual format names.
 // Trims whitespace from each entry. Returns empty vector if no commas found.
 // Intentionally lenient: empty tokens from double commas or trailing commas
@@ -199,6 +235,9 @@ static std::string ExtractConfigPath(const std::string &format_name) {
 	return format_name;
 }
 
+static std::vector<ValidationEvent> ParseContentSingle(ClientContext &context, const std::string &content,
+                                                       const std::string &format_name);
+
 std::vector<ValidationEvent> ParseContent(ClientContext &context, const std::string &content,
                                           const std::string &format_name) {
 	std::vector<ValidationEvent> events;
@@ -210,10 +249,30 @@ std::vector<ValidationEvent> ParseContent(ClientContext &context, const std::str
 	if (format_name == kBuildMergeFormat) {
 		std::vector<std::vector<ValidationEvent>> per_format;
 		for (auto *fmt : BUILD_MERGE_FORMATS) {
-			per_format.push_back(ParseContent(context, content, fmt));
+			per_format.push_back(ParseContentSingle(context, content, fmt));
 		}
 		return MergeBuildEvents(per_format);
 	}
+
+	if (AddsCompilerDiagnostics(format_name)) {
+		auto wrapped = ParseContentSingle(context, content, format_name);
+		auto gcc_events = ParseContentSingle(
+		    context, format_name == "github_actions" ? StripActionsTimestamps(content) : content, "gcc_text");
+		int64_t next_id = wrapped.empty() ? 1 : wrapped.back().event_id + 1;
+		for (auto &event : gcc_events) {
+			event.event_id = next_id++;
+			event.tool_name = "gcc";
+			wrapped.push_back(std::move(event));
+		}
+		return wrapped;
+	}
+
+	return ParseContentSingle(context, content, format_name);
+}
+
+static std::vector<ValidationEvent> ParseContentSingle(ClientContext &context, const std::string &content,
+                                                       const std::string &format_name) {
+	std::vector<ValidationEvent> events;
 
 	// Check for comma-separated format list (e.g., "gcc_text,make_error,cake_error")
 	// Try each format in order, return events from first one that produces results.
@@ -393,7 +452,7 @@ std::vector<ValidationEvent> ParseFile(ClientContext &context, const std::string
 		return events;
 	}
 
-	if (format_name == kBuildMergeFormat) {
+	if (format_name == kBuildMergeFormat || AddsCompilerDiagnostics(format_name)) {
 		std::string content = ReadContentFromSource(context, file_path);
 		if (content.empty()) {
 			return events;

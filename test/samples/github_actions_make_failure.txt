@@ -1,0 +1,11 @@
+2024-05-01T10:00:00.0000000Z ##[group]Run make
+2024-05-01T10:00:00.1000000Z make
+2024-05-01T10:00:00.2000000Z shell: /usr/bin/bash -e {0}
+2024-05-01T10:00:00.3000000Z ##[endgroup]
+2024-05-01T10:00:01.0000000Z gcc -c -o src/main.o src/main.c
+2024-05-01T10:00:01.1000000Z src/main.c:15:5: error: 'unknown_function' was not declared in this scope
+2024-05-01T10:00:01.2000000Z    15 |     unknown_function();
+2024-05-01T10:00:01.3000000Z       |     ^~~~~~~~~~~~~~~~
+2024-05-01T10:00:01.4000000Z src/utils.c:8:22: error: 'MAX_SIZE' undeclared (first use in this function)
+2024-05-01T10:00:01.5000000Z make: *** [Makefile:15: src/main.o] Error 1
+2024-05-01T10:00:01.6000000Z ##[error]Process completed with exit code 2.

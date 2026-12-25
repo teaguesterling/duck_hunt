@@ -159,14 +159,14 @@ gmake[3]: *** [build.make:121: file.cpp.o] Error 1', 'gcc_text');
 ----
 /home/user/src/file.cpp	42
 
-# Test: Explicit make_error format on mixed output extracts make events only
+# Test: Explicit make_error format on mixed output: make events plus the gcc diagnostic (#88)
 query I
 SELECT COUNT(*) FROM parse_duck_hunt_log(
 '/home/user/src/file.cpp:42:10: error: use of undeclared identifier
 gmake[3]: *** [build.make:121: file.cpp.o] Error 1
 make: *** [Makefile:169: release] Error 2', 'make_error');
 ----
-2
+3
 
 # =============================================================================
 # COMMA-SEPARATED FORMAT LIST
@@ -188,13 +188,14 @@ SELECT tool_name FROM parse_duck_hunt_log('make: *** [Makefile:10: all] Error 2'
 ----
 make
 
-# Test: Order matters — make_error is tried first
+# Test: Order matters — make_error is tried first (and adds the gcc diagnostic after its own events, #88)
 query I
 SELECT tool_name FROM parse_duck_hunt_log(
 'file.cpp:1:1: error: test
 make: *** [Makefile:10: all] Error 2', 'make_error,gcc_text');
 ----
 make
+gcc
 
 # Test: Whitespace around commas is tolerated
 query I
